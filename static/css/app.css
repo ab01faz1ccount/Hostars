@@ -108,7 +108,7 @@ i[data-lucide], svg.lucide { width: 18px; height: 18px; flex: none; }
 .message-success { background: var(--available-soft); border-color: #bfe6d1; }
 .message-error { background: var(--occupied-soft); border-color: #f3c6c6; color: #8f2b2b; }
 .message-warning { background: var(--cleaning-soft); border-color: #f2d6a8; }
-.badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.15rem 0.6rem; border-radius: 99px; font-size: 0.8rem; font-weight: 600; background: var(--bg); color: var(--muted); }
+.badge { white-space: nowrap; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.15rem 0.6rem; border-radius: 99px; font-size: 0.8rem; font-weight: 600; background: var(--bg); color: var(--muted); }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; flex: none; }
 
 /* Status colour system (one place, used by chips, cards and badges) */
@@ -233,3 +233,10 @@ i[data-lucide], svg.lucide { width: 18px; height: 18px; flex: none; }
 .price-summary strong { font: 600 1.25rem var(--font-display); }
 .price-summary .warn { color: var(--danger); display: block; margin-top: 0.25rem; }
 .form-card:has(.price-summary) { max-width: 640px; }
+
+/* Guests */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
+.stat { display: flex; flex-direction: column; gap: 0.1rem; padding: 1rem 1.25rem; }
+.stat-value { font: 600 1.7rem/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
+.card-title { padding: 1rem 1rem 0.5rem; margin: 0; }
+@media (max-width: 600px) { .stats { grid-template-columns: 1fr; } }

@@ -56,9 +56,13 @@ class Command(BaseCommand):
                                ("303", Room.Status.MAINTENANCE), ("306", Room.Status.OUT_OF_SERVICE)]:
             Room.objects.filter(number=number).update(status=status, status_updated_at=timezone.now())
 
-        guests = [Guest.objects.get_or_create(first_name=f, last_name=l,
-                                              defaults={"email": f"{f.lower()}.{l.lower()}@example.com"})[0]
-                  for f, l in GUESTS]
+        guests = [
+            Guest.objects.get_or_create(
+                first_name=f, last_name=l,
+                defaults={"email": f"{f.lower()}.{l.lower()}@example.com", "phone": f"+1 555 01{index:02d}"},
+            )[0]
+            for index, (f, l) in enumerate(GUESTS)
+        ]
 
         if not Reservation.objects.exists():
             today = timezone.localdate()

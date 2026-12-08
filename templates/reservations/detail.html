@@ -14,7 +14,7 @@
     <div class="card">
       <h2>Stay</h2>
       <dl class="meta">
-        <div><dt>Guest</dt><dd>{{ reservation.guest.full_name }}</dd></div>
+        <div><dt>Guest</dt><dd><a href="{% url 'guests:detail' reservation.guest.pk %}">{{ reservation.guest.full_name }}</a></dd></div>
         <div><dt>Room</dt><dd><a href="{% url 'rooms:detail' reservation.room.pk %}">{{ reservation.room.number }}</a> · {{ reservation.room.room_type.name }}</dd></div>
         <div><dt>Check-in</dt><dd>{{ reservation.check_in|date:"l, j M Y" }}</dd></div>
         <div><dt>Check-out</dt><dd>{{ reservation.check_out|date:"l, j M Y" }}</dd></div>

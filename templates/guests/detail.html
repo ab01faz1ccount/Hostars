@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ guest.full_name }} · StayFlow{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <a class="back-link" href="{% url 'guests:list' %}"><i data-lucide="arrow-left"></i>All guests</a>
+      <h1>{{ guest.full_name }}</h1>
+      <p class="muted">Guest since {{ guest.created_at|date:"j M Y" }}</p>
+    </div>
+    <div class="head-actions">
+      <a class="btn btn-primary" href="{% url 'reservations:create' %}?guest={{ guest.pk }}"><i data-lucide="calendar-plus"></i>New reservation</a>
+      <a class="btn" href="{% url 'guests:edit' guest.pk %}"><i data-lucide="pencil"></i>Edit</a>
+      {% if is_admin %}<a class="btn btn-danger-ghost" href="{% url 'guests:delete' guest.pk %}"><i data-lucide="trash-2"></i>Delete</a>{% endif %}
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="card stat"><span class="stat-value">{{ stay_count }}</span><span class="muted">Stay{{ stay_count|pluralize }}</span></div>
+    <div class="card stat"><span class="stat-value">{{ night_count }}</span><span class="muted">Night{{ night_count|pluralize }}</span></div>
+    <div class="card stat"><span class="stat-value">{{ total_booked }}</span><span class="muted">Booked in total</span></div>
+  </div>
+
+  <div class="detail-grid">
+    <div class="card table-card">
+      <h2 class="card-title">Reservation history</h2>
+      <div class="table-scroll">
+        <table class="table">
+          <thead><tr><th>Room</th><th>Stay</th><th>Status</th><th>Total</th><th></th></tr></thead>
+          <tbody>
+            {% for reservation in history %}
+              <tr>
+                <td>{{ reservation.room.number }} <span class="muted">{{ reservation.room.room_type.name }}</span></td>
+                <td>{{ reservation.check_in|date:"j M" }} to {{ reservation.check_out|date:"j M Y" }}</td>
+                <td><span class="badge res-{{ reservation.status }}">{{ reservation.get_status_display }}</span></td>
+                <td>{{ reservation.total_price }}</td>
+                <td class="row-actions"><a class="btn btn-sm" href="{% url 'reservations:detail' reservation.pk %}">Open</a></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="empty">No reservations yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Contact</h2>
+      <dl class="meta">
+        <div><dt>Phone</dt><dd>{{ guest.phone|default:"-" }}</dd></div>
+        <div><dt>Email</dt><dd>{% if guest.email %}<a href="mailto:{{ guest.email }}">{{ guest.email }}</a>{% else %}-{% endif %}</dd></div>
+        <div><dt>ID number</dt><dd>{{ guest.national_id|default:"-" }}</dd></div>
+        {% if guest.notes %}<div><dt>Notes</dt><dd>{{ guest.notes|linebreaksbr }}</dd></div>{% endif %}
+      </dl>
+    </div>
+  </div>
+{% endblock %}

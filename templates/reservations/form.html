@@ -1,6 +1,7 @@
 {% extends "form_page.html" %}
 {% load static %}
 {% block form_after_fields %}
+  <p class="help"><a href="{% url 'guests:create' %}?next={{ request.get_full_path|urlencode }}">Guest not listed? Add a new guest</a></p>
   <div class="price-summary" id="price-summary" aria-live="polite">
     <span class="muted">Choose a room and dates to see the price.</span>
   </div>
