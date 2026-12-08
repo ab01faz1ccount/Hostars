@@ -46,8 +46,8 @@
     <div class="card">
       <h2>Contact</h2>
       <dl class="meta">
-        <div><dt>Phone</dt><dd>{{ guest.phone|default:"-" }}</dd></div>
-        <div><dt>Email</dt><dd>{% if guest.email %}<a href="mailto:{{ guest.email }}">{{ guest.email }}</a>{% else %}-{% endif %}</dd></div>
+        <div><dt>Phone</dt><dd class="ltr-cell"><span class="ltr">{{ guest.phone|default:"-" }}</span></dd></div>
+        <div><dt>Email</dt><dd>{% if guest.email %}<a class="ltr" href="mailto:{{ guest.email }}">{{ guest.email }}</a>{% else %}-{% endif %}</dd></div>
         <div><dt>ID number</dt><dd>{{ guest.national_id|default:"-" }}</dd></div>
         {% if guest.notes %}<div><dt>Notes</dt><dd>{{ guest.notes|linebreaksbr }}</dd></div>{% endif %}
       </dl>

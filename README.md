@@ -16,6 +16,7 @@ A lightweight hotel operations dashboard built with Django. Reception and housek
 - **Events and venues**: bookable halls and meeting rooms with conflict prevention and an event lifecycle.
 - **Roles**: Admin, Reception and Housekeeping with server-side access control.
 - **Responsive** layout for desktop, tablet and mobile; tables become stacked cards on small screens.
+- **Optional right-to-left mode**: switch to Persian (EN/FA in the top bar) for a mirrored layout and a translated app shell. See [Persian and RTL support](#persian-and-rtl-support).
 
 | Room overview | New reservation |
 |---|---|
@@ -128,7 +129,7 @@ Superusers are treated as admins. Users without a role receive a 403 page.
 ## Architecture
 
 ```
-config/          settings, root URLs, end-to-end workflow test
+config/          settings, root URLs, end-to-end workflow and RTL tests
 accounts/        login/logout, role helpers, role_required decorator
 rooms/           RoomType, Room, floor overview, room management
 reservations/    Reservation, availability rules and lifecycle (services.py)
@@ -136,7 +137,7 @@ guests/          Guest and reservation history
 housekeeping/    status changes, HousekeepingLog, cleaning board
 events/          Venue, Event, conflict rules (services.py)
 dashboard/       statistics (services.py) and charts
-templates/ static/ docs/
+templates/ static/ locale/ docs/
 ```
 
 Decisions worth knowing:
@@ -160,7 +161,7 @@ Decisions worth knowing:
 python manage.py test
 ```
 
-The suite (180 tests) focuses on business logic and access control:
+The suite (195 tests) focuses on business logic and access control:
 
 - reservation creation, price calculation, overlap prevention, cancellation and lifecycle
 - room capacity validation and bookable-room rules
@@ -169,9 +170,27 @@ The suite (180 tests) focuses on business logic and access control:
 - housekeeping status changes and logging
 - dashboard numbers, chart data and revenue visibility
 - one end-to-end workflow: book, check in, check out, clean, review the stay
+- RTL mode: direction, language switching, translated shell, catalog completeness and unchanged access control
 - query counts that stay constant as data grows
 
 Visual components are checked manually and are not covered by automated tests.
+
+## Persian and RTL support
+
+The language switcher in the top bar (and on the login page) toggles between English and Persian. Persian switches the whole layout to right-to-left: the sidebar moves to the right, the room drawer slides in from the left, charts mirror, and Vazirmatn is used as the font. The choice is stored in a cookie, and a browser that prefers Persian gets it automatically.
+
+![RTL login](docs/screenshots/11-rtl-login.png)
+![RTL dashboard](docs/screenshots/12-rtl-dashboard.png)
+
+**What is translated today:** the app shell only (navigation, role names, login page, sign-out message and error pages), plus Django's own messages such as form errors and month names. Page content (headings, buttons, table headers, status labels) is still English, so the Persian mode is a foundation rather than a finished localisation. Dates use Persian month names but the Gregorian calendar; there is no Jalali calendar.
+
+**How it is built:** standard Django internationalisation (`LocaleMiddleware`, `LANGUAGES`, the `set_language` view). The stylesheet uses CSS logical properties so most spacing mirrors automatically, with a small `[dir="rtl"]` section for fonts, shadows, the slide-in panels and directional icons.
+
+**Translating more of the interface:**
+
+1. Wrap strings in `{% trans "..." %}` (templates) or `gettext` / `gettext_lazy` (Python).
+2. Run `python manage.py makemessages -l fa`, add the Persian text to `locale/fa/LC_MESSAGES/django.po`, then run `python manage.py compilemessages`. These commands need GNU gettext installed. The compiled `django.mo` file is committed so the current translations work without it.
+3. A test checks that every `{% trans %}` string in the templates has a Persian translation.
 
 ## Photos
 
@@ -184,7 +203,7 @@ No photographs are bundled with the repository. Upload your own room photos unde
 - Not configured for production deployment (no static file serving setup, HTTPS redirect or monitoring).
 - Charts and icons need an internet connection because they load from a CDN.
 - Timestamps use UTC (`TIME_ZONE` in `config/settings.py`).
-- The interface is in English only.
+- The interface is in English; Persian covers only the app shell (see above).
 
 ## License
 

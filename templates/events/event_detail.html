@@ -26,8 +26,8 @@
         <h2>Organizer</h2>
         <dl class="meta">
           <div><dt>Name</dt><dd>{{ event.organizer_name }}</dd></div>
-          <div><dt>Email</dt><dd>{% if event.organizer_email %}<a href="mailto:{{ event.organizer_email }}">{{ event.organizer_email }}</a>{% else %}-{% endif %}</dd></div>
-          <div><dt>Phone</dt><dd>{{ event.organizer_phone|default:"-" }}</dd></div>
+          <div><dt>Email</dt><dd>{% if event.organizer_email %}<a class="ltr" href="mailto:{{ event.organizer_email }}">{{ event.organizer_email }}</a>{% else %}-{% endif %}</dd></div>
+          <div><dt>Phone</dt><dd><span class="ltr">{{ event.organizer_phone|default:"-" }}</span></dd></div>
         </dl>
       </div>
     </div>

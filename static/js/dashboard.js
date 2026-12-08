@@ -14,13 +14,19 @@ document.addEventListener("DOMContentLoaded", () => {
     return;
   }
 
+  // In right-to-left mode time runs right to left and the value axis moves to the right edge.
+  const rtl = document.documentElement.dir === "rtl";
+
   Chart.defaults.font.family = css("--font-body");
   Chart.defaults.color = muted;
   const baseOptions = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: { legend: { display: false } },
-    scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: border }, border: { display: false } } },
+    scales: {
+      x: { grid: { display: false }, reverse: rtl },
+      y: { beginAtZero: true, grid: { color: border }, border: { display: false }, position: rtl ? "right" : "left" },
+    },
   };
   const draw = (id, config) => {
     const canvas = document.getElementById(id);
@@ -57,7 +63,7 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     options: {
       ...baseOptions,
-      plugins: { legend: { display: true, position: "bottom", labels: { boxWidth: 10, boxHeight: 10 } } },
+      plugins: { legend: { display: true, position: "bottom", rtl, labels: { boxWidth: 10, boxHeight: 10 } } },
       scales: { ...baseOptions.scales, y: { ...baseOptions.scales.y, ticks: { precision: 0 } } },
     },
   });

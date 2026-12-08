@@ -25,7 +25,7 @@
           {% for guest in page_obj %}
             <tr>
               <td><a href="{% url 'guests:detail' guest.pk %}"><strong>{{ guest.full_name }}</strong></a></td>
-              <td>{{ guest.phone|default:"" }}{% if guest.phone and guest.email %}<br>{% endif %}<span class="muted">{{ guest.email }}</span></td>
+              <td><span class="ltr">{{ guest.phone|default:"" }}</span>{% if guest.phone and guest.email %}<br>{% endif %}<span class="muted ltr">{{ guest.email }}</span></td>
               <td>{{ guest.stay_count }}</td>
               <td>{% if guest.last_stay %}{{ guest.last_stay|date:"j M Y" }}{% else %}<span class="muted">-</span>{% endif %}</td>
               <td class="row-actions"><a class="btn btn-sm" href="{% url 'guests:detail' guest.pk %}">Open</a></td>

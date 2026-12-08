@@ -59,8 +59,8 @@
           <span class="kpi-value">{{ d.revenue.this_month|floatformat:"0g" }}</span>
           <span class="kpi-sub">
             {% if d.revenue.change_percent is None %}no earlier month to compare
-            {% elif d.revenue.change_percent >= 0 %}<span class="delta-up">+{{ d.revenue.change_percent }}%</span> vs last month
-            {% else %}<span class="delta-down">{{ d.revenue.change_percent }}%</span> vs last month{% endif %}
+            {% elif d.revenue.change_percent >= 0 %}<span class="delta-up ltr">+{{ d.revenue.change_percent }}%</span> vs last month
+            {% else %}<span class="delta-down ltr">{{ d.revenue.change_percent }}%</span> vs last month{% endif %}
           </span>
         </div>
         <p class="muted small">Booked revenue by arrival month, excluding pending and cancelled reservations.</p>

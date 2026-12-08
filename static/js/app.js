@@ -33,7 +33,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const close = document.createElement("button");
     close.type = "button";
     close.className = "message-close";
-    close.setAttribute("aria-label", "Dismiss message");
+    close.setAttribute("aria-label", message.parentElement.dataset.dismissLabel || "Dismiss message");
     close.textContent = "×";
     close.addEventListener("click", () => message.remove());
     message.append(close);

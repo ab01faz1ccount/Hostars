@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Access denied · StayFlow{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Access denied" %} · StayFlow{% endblock %}
 {% block content %}
-  <h1>Access denied</h1>
-  <p class="muted">Your role does not allow you to open this page.</p>
-  <a class="btn" href="{% url 'dashboard:home' %}">Back to dashboard</a>
+  <h1>{% trans "Access denied" %}</h1>
+  <p class="muted">{% trans "Your role does not allow you to open this page." %}</p>
+  <a class="btn" href="{% url 'dashboard:home' %}">{% trans "Back to dashboard" %}</a>
 {% endblock %}
