@@ -35,6 +35,9 @@ class Event(models.Model):
     # Cancelled events do not block a venue.
     BLOCKING_STATUSES = (Status.PLANNED, Status.CONFIRMED, Status.COMPLETED)
 
+    # Events can be edited until they are completed or cancelled.
+    EDITABLE_STATUSES = (Status.PLANNED, Status.CONFIRMED)
+
     title = models.CharField(max_length=150)
     venue = models.ForeignKey(
         Venue,
@@ -78,8 +81,12 @@ class Event(models.Model):
     def __str__(self):
         return f"{self.title} @ {self.venue}"
 
+    @property
+    def is_editable(self):
+        return self.status in self.EDITABLE_STATUSES
+
     def clean(self):
-        """Overlap detection lives in events/services.py (added with the events stage)."""
+        """Overlap detection lives in events/services.py."""
         errors = {}
         if self.start_datetime and self.end_datetime and self.end_datetime <= self.start_datetime:
             errors["end_datetime"] = "The event must end after it starts."

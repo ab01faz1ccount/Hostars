@@ -10,6 +10,7 @@ urlpatterns = [
     path("reservations/", include("reservations.urls")),
     path("guests/", include("guests.urls")),
     path("housekeeping/", include("housekeeping.urls")),
+    path("events/", include("events.urls")),
     path("", include("dashboard.urls")),
 ]
 

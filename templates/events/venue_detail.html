@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ venue.name }} · StayFlow{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <a class="back-link" href="{% url 'events:venue_list' %}"><i data-lucide="arrow-left"></i>All venues</a>
+      <h1>{{ venue.name }}</h1>
+      <p class="muted">{{ venue.get_venue_type_display }} · up to {{ venue.capacity }} people</p>
+    </div>
+    <div class="head-actions">
+      {% if venue.is_active %}<a class="btn btn-primary" href="{% url 'events:create' %}?venue={{ venue.pk }}"><i data-lucide="calendar-plus"></i>New event</a>{% endif %}
+      {% if is_admin %}
+        <a class="btn" href="{% url 'events:venue_edit' venue.pk %}"><i data-lucide="pencil"></i>Edit</a>
+        <a class="btn btn-danger-ghost" href="{% url 'events:venue_delete' venue.pk %}"><i data-lucide="trash-2"></i>Delete</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="detail-grid">
+    <div class="card">
+      <h2>Upcoming events</h2>
+      {% for event in upcoming_events %}
+        <div class="list-row">
+          <div><a href="{% url 'events:detail' event.pk %}"><strong>{{ event.title }}</strong></a>
+            <div class="muted small">{{ event.start_datetime|date:"j M Y, H:i" }} to {{ event.end_datetime|date:"H:i" }}</div></div>
+          <span class="badge ev-{{ event.status }}">{{ event.get_status_display }}</span>
+        </div>
+      {% empty %}
+        <p class="muted">Nothing scheduled.</p>
+      {% endfor %}
+    </div>
+    <div class="card">
+      <h2>Details</h2>
+      <dl class="meta">
+        <div><dt>Status</dt><dd>{% if venue.is_active %}Active{% else %}Inactive (cannot take new events){% endif %}</dd></div>
+        <div><dt>Capacity</dt><dd>{{ venue.capacity }}</dd></div>
+        {% if venue.description %}<div><dt>About</dt><dd>{{ venue.description|linebreaksbr }}</dd></div>{% endif %}
+      </dl>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Venues · StayFlow{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div><h1>Venues</h1><p class="muted">Conference rooms, meeting rooms and halls that can be booked for events.</p></div>
+    {% if is_admin %}<a class="btn btn-primary" href="{% url 'events:venue_create' %}"><i data-lucide="plus"></i>New venue</a>{% endif %}
+  </div>
+  <div class="card table-card">
+    <div class="table-scroll">
+      <table class="table">
+        <thead><tr><th>Venue</th><th>Type</th><th>Capacity</th><th>Upcoming events</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for venue in venues %}
+            <tr>
+              <td><a href="{% url 'events:venue_detail' venue.pk %}"><strong>{{ venue.name }}</strong></a></td>
+              <td>{{ venue.get_venue_type_display }}</td>
+              <td>{{ venue.capacity }}</td>
+              <td>{{ venue.upcoming_count }}</td>
+              <td>{% if venue.is_active %}<span class="badge status-available"><i class="dot"></i>Active</span>{% else %}<span class="badge status-maintenance"><i class="dot"></i>Inactive</span>{% endif %}</td>
+              <td class="row-actions"><a class="btn btn-sm" href="{% url 'events:venue_detail' venue.pk %}">Open</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="empty">No venues yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

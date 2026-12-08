@@ -256,3 +256,9 @@ i[data-lucide], svg.lucide { width: 18px; height: 18px; flex: none; }
 .inline-form { display: flex; gap: 0.4rem; align-items: center; margin: 0; }
 .inline-form select { padding: 0.3rem 0.5rem; border: 1px solid var(--border); border-radius: 8px; background: #fff; font: inherit; }
 @media (max-width: 800px) { .stats-4 { grid-template-columns: repeat(2, 1fr); } }
+
+/* Events */
+.ev-planned { background: var(--cleaning-soft); color: #99590a; }
+.ev-confirmed { background: var(--accent-soft); color: var(--accent-dark); }
+.ev-completed { background: var(--maintenance-soft); color: #5c6672; }
+.ev-cancelled { background: var(--occupied-soft); color: #a33838; }

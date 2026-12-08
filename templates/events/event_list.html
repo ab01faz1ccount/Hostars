@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Events · StayFlow{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div><h1>Events</h1><p class="muted">{{ page_obj.paginator.count }} event{{ page_obj.paginator.count|pluralize }}</p></div>
+    <a class="btn btn-primary" href="{% url 'events:create' %}"><i data-lucide="plus"></i>New event</a>
+  </div>
+
+  <form method="get" class="card filter-bar">
+    <div class="field grow">
+      <label for="{{ filter_form.q.id_for_label }}">Search</label>
+      <input type="search" name="q" id="{{ filter_form.q.id_for_label }}" value="{{ filter_form.q.value|default:'' }}" placeholder="Title or organizer">
+    </div>
+    <div class="field"><label for="{{ filter_form.venue.id_for_label }}">Venue</label>{{ filter_form.venue }}</div>
+    <div class="field"><label for="{{ filter_form.status.id_for_label }}">Status</label>{{ filter_form.status }}</div>
+    <div class="field"><label for="{{ filter_form.when.id_for_label }}">Show</label>
+      <select name="when" id="{{ filter_form.when.id_for_label }}">
+        {% for value, label in filter_form.fields.when.choices %}
+          <option value="{{ value }}" {% if value == when %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <a class="btn" href="{% url 'events:list' %}">Clear</a>
+    </div>
+  </form>
+
+  <div class="card table-card">
+    <div class="table-scroll">
+      <table class="table">
+        <thead><tr><th>Event</th><th>Venue</th><th>When</th><th>Attendees</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          {% for event in page_obj %}
+            <tr>
+              <td><a href="{% url 'events:detail' event.pk %}"><strong>{{ event.title }}</strong></a><div class="muted small">{{ event.organizer_name }}</div></td>
+              <td>{{ event.venue.name }}</td>
+              <td>{{ event.start_datetime|date:"j M Y, H:i" }}<div class="muted small">until {{ event.end_datetime|date:"j M, H:i" }}</div></td>
+              <td>{{ event.expected_attendees }}</td>
+              <td><span class="badge ev-{{ event.status }}">{{ event.get_status_display }}</span></td>
+              <td class="row-actions"><a class="btn btn-sm" href="{% url 'events:detail' event.pk %}">Open</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="empty">No events match these filters.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% include "partials/pagination.html" %}
+{% endblock %}
