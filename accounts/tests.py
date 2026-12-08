@@ -49,10 +49,11 @@ class LoginFlowTests(TestCase):
         response = self.client.get(reverse("dashboard:home"))
         self.assertRedirects(response, f"{reverse('accounts:login')}?next=/")
 
-    def test_user_with_any_role_can_log_in_and_see_dashboard(self):
+    def test_user_with_any_role_can_log_in(self):
         make_user("hk", HOUSEKEEPING)
         response = self.client.post(reverse("accounts:login"), {"username": "hk", "password": "pass12345"})
-        self.assertRedirects(response, reverse("dashboard:home"))
+        # The dashboard itself forwards housekeeping-only users to their board.
+        self.assertRedirects(response, reverse("dashboard:home"), fetch_redirect_response=False)
 
     def test_user_without_role_cannot_open_dashboard(self):
         make_user("norole")

@@ -19,9 +19,11 @@
         <span class="brand-mark"></span>StayFlow
       </a>
       <nav class="nav">
-        <a href="{% url 'dashboard:home' %}" class="nav-link {% if namespace == 'dashboard' %}active{% endif %}">
-          <i data-lucide="layout-dashboard"></i>Dashboard
-        </a>
+        {% if is_admin or is_reception %}
+          <a href="{% url 'dashboard:home' %}" class="nav-link {% if namespace == 'dashboard' %}active{% endif %}">
+            <i data-lucide="layout-dashboard"></i>Dashboard
+          </a>
+        {% endif %}
         {% if is_admin or is_reception %}
           <a href="{% url 'rooms:overview' %}" class="nav-link {% if namespace == 'rooms' and 'type' not in url_name %}active{% endif %}">
             <i data-lucide="bed-double"></i>Rooms
@@ -37,6 +39,9 @@
             <i data-lucide="users"></i>Guests
           </a>
         {% endif %}
+        <a href="{% url 'housekeeping:board' %}" class="nav-link {% if namespace == 'housekeeping' %}active{% endif %}">
+          <i data-lucide="sparkles"></i>Housekeeping
+        </a>
         {% if is_admin %}
           <a href="{% url 'rooms:type_list' %}" class="nav-link {% if namespace == 'rooms' and 'type' in url_name %}active{% endif %}">
             <i data-lucide="layers"></i>Room types

@@ -9,6 +9,7 @@ urlpatterns = [
     path("rooms/", include("rooms.urls")),
     path("reservations/", include("reservations.urls")),
     path("guests/", include("guests.urls")),
+    path("housekeeping/", include("housekeeping.urls")),
     path("", include("dashboard.urls")),
 ]
 
