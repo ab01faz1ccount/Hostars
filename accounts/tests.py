@@ -6,13 +6,7 @@ from django.urls import reverse
 
 from .decorators import role_required
 from .roles import ADMIN, HOUSEKEEPING, RECEPTION
-
-
-def make_user(username, role=None, **extra):
-    user = User.objects.create_user(username=username, password="pass12345", **extra)
-    if role:
-        user.groups.add(Group.objects.get(name=role))
-    return user
+from .testing import make_user
 
 
 class RoleRequiredDecoratorTests(TestCase):

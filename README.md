@@ -4,7 +4,7 @@ A lightweight hotel operations dashboard built with Django: rooms, reservations,
 
 > Educational portfolio project. It is not a production-ready hotel ERP.
 
-**Status:** under development (stage 2: authentication and roles).
+**Status:** under development (stage 3: room management and visual room overview).
 
 ## Quick start
 
@@ -32,3 +32,11 @@ Roles are Django groups created by a migration. Create demo accounts for local d
 ```bash
 python manage.py create_demo_users
 ```
+
+## Demo data
+
+```bash
+python manage.py seed_demo_data   # room types, rooms on 3 floors, a few guests and stays (DEBUG only)
+```
+
+The command is safe to run more than once. It will be extended as new modules are added.

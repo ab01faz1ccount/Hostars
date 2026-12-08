@@ -5,29 +5,69 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}StayFlow{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block extra_head %}{% endblock %}
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="{% url 'dashboard:home' %}">StayFlow</a>
-    {% if user.is_authenticated %}
-      <form method="post" action="{% url 'accounts:logout' %}" class="topbar-user">
-        {% csrf_token %}
-        <span>{{ user.get_username }}</span>
-        <button type="submit" class="btn btn-ghost">Sign out</button>
-      </form>
-    {% endif %}
-  </header>
+  {% with url_name=request.resolver_match.url_name namespace=request.resolver_match.namespace %}
+  <div class="shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="{% url 'dashboard:home' %}">
+        <span class="brand-mark"></span>StayFlow
+      </a>
+      <nav class="nav">
+        <a href="{% url 'dashboard:home' %}" class="nav-link {% if namespace == 'dashboard' %}active{% endif %}">
+          <i data-lucide="layout-dashboard"></i>Dashboard
+        </a>
+        {% if is_admin or is_reception %}
+          <a href="{% url 'rooms:overview' %}" class="nav-link {% if namespace == 'rooms' and 'type' not in url_name %}active{% endif %}">
+            <i data-lucide="bed-double"></i>Rooms
+          </a>
+        {% endif %}
+        {% if is_admin %}
+          <a href="{% url 'rooms:type_list' %}" class="nav-link {% if namespace == 'rooms' and 'type' in url_name %}active{% endif %}">
+            <i data-lucide="layers"></i>Room types
+          </a>
+        {% endif %}
+      </nav>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
-  <main class="page">
-    {% if messages %}
-      <div class="messages">
-        {% for message in messages %}
-          <div class="message message-{{ message.tags }}">{{ message }}</div>
-        {% endfor %}
-      </div>
-    {% endif %}
-    {% block content %}{% endblock %}
-  </main>
+    <div class="main">
+      <header class="topbar">
+        <button type="button" class="icon-btn menu-toggle" id="menu-toggle" aria-label="Open menu">
+          <i data-lucide="menu"></i>
+        </button>
+        <div class="topbar-spacer"></div>
+        {% if user.is_authenticated %}
+          <form method="post" action="{% url 'accounts:logout' %}" class="topbar-user">
+            {% csrf_token %}
+            <span class="user-name">{{ user.get_username }}</span>
+            <span class="role-pill">{% if is_admin %}Admin{% elif is_reception %}Reception{% elif is_housekeeping %}Housekeeping{% endif %}</span>
+            <button type="submit" class="icon-btn" aria-label="Sign out" title="Sign out"><i data-lucide="log-out"></i></button>
+          </form>
+        {% endif %}
+      </header>
+
+      <main class="page">
+        {% if messages %}
+          <div class="messages">
+            {% for message in messages %}
+              <div class="message message-{{ message.tags }}" role="status">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  {% endwith %}
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · StayFlow{% endblock %}
+{% block content %}
+  <div class="page-head"><h1>{{ title }}</h1></div>
+  <div class="card form-card">
+    <form method="post" {% if form.is_multipart %}enctype="multipart/form-data"{% endif %} class="form" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="message message-error">{{ form.non_field_errors.0 }}</div>
+      {% endif %}
+      {% for field in form %}
+        <div class="field {% if field.errors %}has-error{% endif %}">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+          {% for error in field.errors %}<p class="error">{{ error }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ submit_label|default:"Save" }}</button>
+        <a class="btn" href="{{ cancel_href }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}
