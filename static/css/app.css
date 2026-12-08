@@ -1,0 +1,65 @@
+/* Base styles for the early stages. The full design system arrives in the UI stage. */
+:root {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --text: #1f2933;
+  --muted: #667085;
+  --border: #e4e7ec;
+  --accent: #0f766e;
+  --accent-dark: #0b5d57;
+  --danger: #b42318;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(16, 24, 40, 0.08);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+h1 { font-size: 1.5rem; margin: 0 0 0.25rem; }
+.muted { color: var(--muted); }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.75rem 1.5rem; background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.brand { font-weight: 700; color: var(--accent); text-decoration: none; font-size: 1.1rem; }
+.topbar-user { display: flex; align-items: center; gap: 0.75rem; margin: 0; }
+.page { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+
+.btn {
+  display: inline-block; padding: 0.55rem 1rem; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font: inherit; cursor: pointer; text-decoration: none;
+  transition: background 0.15s ease;
+}
+.btn:hover { background: var(--bg); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-dark); }
+.btn-ghost { border-color: transparent; background: transparent; color: var(--muted); }
+.btn-block { width: 100%; margin-top: 1.25rem; }
+
+.messages, .message { margin-bottom: 1rem; }
+.message { padding: 0.65rem 0.9rem; border-radius: 8px; background: #eef4ff; border: 1px solid #d0defc; }
+.message-success { background: #ecfdf3; border-color: #abefc6; }
+.message-error { background: #fef3f2; border-color: #fecdca; color: var(--danger); }
+.message-warning { background: #fffaeb; border-color: #fedf89; }
+
+/* Login page */
+.auth-layout { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+.auth-panel {
+  background: var(--accent); color: #fff; padding: 3rem;
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.auth-panel h2 { font-size: 2rem; margin: 0 0 0.5rem; }
+.auth-panel p { max-width: 24rem; opacity: 0.9; margin: 0; }
+.auth-form-wrap { display: flex; align-items: center; justify-content: center; padding: 2rem; }
+.auth-form { width: 100%; max-width: 360px; }
+.auth-form label { display: block; margin: 1rem 0 0.35rem; font-weight: 500; font-size: 0.9rem; }
+.auth-form input[type="text"], .auth-form input[type="password"] {
+  width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--border); border-radius: 8px; font: inherit;
+}
+.auth-form input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+@media (max-width: 800px) {
+  .auth-layout { grid-template-columns: 1fr; }
+  .auth-panel { min-height: 160px; padding: 1.5rem; }
+}

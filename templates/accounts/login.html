@@ -1,0 +1,45 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · StayFlow</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="auth-body">
+  <div class="auth-layout">
+    <section class="auth-panel">
+      <h2>StayFlow</h2>
+      <p>Hotel operations in one place: rooms, reservations, guests and events.</p>
+    </section>
+
+    <section class="auth-form-wrap">
+      <form method="post" class="auth-form" novalidate>
+        {% csrf_token %}
+        <h1>Welcome back</h1>
+        <p class="muted">Sign in to continue.</p>
+
+        {% if messages %}
+          {% for message in messages %}
+            <div class="message message-{{ message.tags }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+
+        {% if form.non_field_errors %}
+          <div class="message message-error">{{ form.non_field_errors.0 }}</div>
+        {% endif %}
+
+        <label for="{{ form.username.id_for_label }}">Username</label>
+        {{ form.username }}
+
+        <label for="{{ form.password.id_for_label }}">Password</label>
+        {{ form.password }}
+
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+      </form>
+    </section>
+  </div>
+</body>
+</html>
