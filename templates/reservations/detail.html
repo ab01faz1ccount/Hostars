@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Reservation · StayFlow{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <a class="back-link" href="{% url 'reservations:list' %}"><i data-lucide="arrow-left"></i>All reservations</a>
+      <h1>{{ reservation.guest.full_name }}</h1>
+      <p class="muted">Room {{ reservation.room.number }} · {{ reservation.check_in|date:"j M" }} to {{ reservation.check_out|date:"j M Y" }}</p>
+    </div>
+    <span class="badge badge-lg res-{{ reservation.status }}">{{ reservation.get_status_display }}</span>
+  </div>
+
+  <div class="detail-grid">
+    <div class="card">
+      <h2>Stay</h2>
+      <dl class="meta">
+        <div><dt>Guest</dt><dd>{{ reservation.guest.full_name }}</dd></div>
+        <div><dt>Room</dt><dd><a href="{% url 'rooms:detail' reservation.room.pk %}">{{ reservation.room.number }}</a> · {{ reservation.room.room_type.name }}</dd></div>
+        <div><dt>Check-in</dt><dd>{{ reservation.check_in|date:"l, j M Y" }}</dd></div>
+        <div><dt>Check-out</dt><dd>{{ reservation.check_out|date:"l, j M Y" }}</dd></div>
+        <div><dt>Nights</dt><dd>{{ reservation.nights }}</dd></div>
+        <div><dt>Guests</dt><dd>{{ reservation.guests_count }}</dd></div>
+        <div><dt>Total price</dt><dd>{{ reservation.total_price }}</dd></div>
+        {% if reservation.notes %}<div><dt>Notes</dt><dd>{{ reservation.notes|linebreaksbr }}</dd></div>{% endif %}
+        <div><dt>Created</dt><dd>{{ reservation.created_at|date:"j M Y, H:i" }}{% if reservation.created_by %} by {{ reservation.created_by.get_username }}{% endif %}</dd></div>
+      </dl>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <h2>Actions</h2>
+        <div class="action-list">
+          {% if reservation.status == 'pending' %}
+            <form method="post" action="{% url 'reservations:action' reservation.pk 'confirm' %}">{% csrf_token %}
+              <button class="btn btn-primary btn-block-sm" type="submit">Confirm reservation</button></form>
+          {% endif %}
+          {% if reservation.status == 'confirmed' %}
+            <form method="post" action="{% url 'reservations:action' reservation.pk 'check-in' %}">{% csrf_token %}
+              <button class="btn btn-primary btn-block-sm" type="submit">Check in guest</button></form>
+          {% endif %}
+          {% if reservation.status == 'checked_in' %}
+            <form method="post" action="{% url 'reservations:action' reservation.pk 'check-out' %}">{% csrf_token %}
+              <button class="btn btn-primary btn-block-sm" type="submit">Check out guest</button></form>
+          {% endif %}
+          {% if reservation.is_editable %}
+            <a class="btn btn-block-sm" href="{% url 'reservations:edit' reservation.pk %}"><i data-lucide="pencil"></i>Edit reservation</a>
+            <form method="post" action="{% url 'reservations:action' reservation.pk 'cancel' %}" data-confirm="Cancel this reservation? The room becomes available for these dates.">{% csrf_token %}
+              <button class="btn btn-danger-ghost btn-block-sm" type="submit">Cancel reservation</button></form>
+          {% endif %}
+          {% if is_admin and reservation.status == 'pending' or is_admin and reservation.status == 'cancelled' %}
+            <a class="btn btn-danger-ghost btn-block-sm" href="{% url 'reservations:delete' reservation.pk %}"><i data-lucide="trash-2"></i>Delete</a>
+          {% endif %}
+          {% if reservation.status == 'checked_out' or reservation.status == 'cancelled' %}
+            <p class="muted">This reservation is closed.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

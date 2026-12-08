@@ -4,7 +4,7 @@ A lightweight hotel operations dashboard built with Django: rooms, reservations,
 
 > Educational portfolio project. It is not a production-ready hotel ERP.
 
-**Status:** under development (stage 3: room management and visual room overview).
+**Status:** under development (stage 4: reservations).
 
 ## Quick start
 

@@ -27,6 +27,11 @@
             <i data-lucide="bed-double"></i>Rooms
           </a>
         {% endif %}
+        {% if is_admin or is_reception %}
+          <a href="{% url 'reservations:list' %}" class="nav-link {% if namespace == 'reservations' %}active{% endif %}">
+            <i data-lucide="calendar-check"></i>Reservations
+          </a>
+        {% endif %}
         {% if is_admin %}
           <a href="{% url 'rooms:type_list' %}" class="nav-link {% if namespace == 'rooms' and 'type' in url_name %}active{% endif %}">
             <i data-lucide="layers"></i>Room types

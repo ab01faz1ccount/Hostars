@@ -16,6 +16,9 @@ class Reservation(models.Model):
     # Only these statuses block a room for other reservations.
     BLOCKING_STATUSES = (Status.PENDING, Status.CONFIRMED, Status.CHECKED_IN)
 
+    # Reservations can only be edited before the guest arrives.
+    EDITABLE_STATUSES = (Status.PENDING, Status.CONFIRMED)
+
     guest = models.ForeignKey(
         "guests.Guest",
         on_delete=models.PROTECT,
@@ -68,6 +71,10 @@ class Reservation(models.Model):
     @property
     def nights(self):
         return (self.check_out - self.check_in).days
+
+    @property
+    def is_editable(self):
+        return self.status in self.EDITABLE_STATUSES
 
     @property
     def is_blocking(self):

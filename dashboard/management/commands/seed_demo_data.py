@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from guests.models import Guest
 from reservations.models import Reservation
+from reservations.services import calculate_total, find_conflicts
 from rooms.models import Room, RoomType
 
 ROOM_TYPES = [
@@ -59,16 +60,32 @@ class Command(BaseCommand):
                                               defaults={"email": f"{f.lower()}.{l.lower()}@example.com"})[0]
                   for f, l in GUESTS]
 
-        if not Reservation.objects.filter(status=Reservation.Status.CHECKED_IN).exists():
+        if not Reservation.objects.exists():
             today = timezone.localdate()
-            # Read statuses from the database: the objects in `rooms` were not refreshed after the update above.
-            candidates = list(Room.objects.filter(status=Room.Status.READY).order_by("floor", "number"))
-            for guest, room in zip(guests, rng.sample(candidates, len(guests))):
-                nights = rng.randint(2, 5)
-                check_in = today - timedelta(days=rng.randint(0, 1))
+            status = Reservation.Status
+
+            def book(guest, room, start_offset, nights, booking_status, count=1):
+                check_in = today + timedelta(days=start_offset)
+                check_out = check_in + timedelta(days=nights)
+                # Cancelled stays never block a room, so they skip the overlap check.
+                if booking_status != status.CANCELLED and find_conflicts(room, check_in, check_out).exists():
+                    return
                 Reservation.objects.create(
-                    guest=guest, room=room, check_in=check_in, check_out=check_in + timedelta(days=nights),
-                    guests_count=1, status=Reservation.Status.CHECKED_IN,
-                    total_price=room.price_per_night * nights,
+                    guest=guest, room=room, check_in=check_in, check_out=check_out, guests_count=count,
+                    status=booking_status, total_price=calculate_total(room, check_in, check_out),
                 )
+
+            # Read statuses from the database: the objects in `rooms` were not refreshed after the update above.
+            ready = list(Room.objects.filter(status=Room.Status.READY).order_by("floor", "number"))
+            in_house = rng.sample(ready, len(guests))
+            for guest, room in zip(guests, in_house):
+                book(guest, room, -rng.randint(0, 1), rng.randint(2, 5), status.CHECKED_IN)
+
+            for _ in range(10):  # upcoming stays
+                book(rng.choice(guests), rng.choice(ready), rng.randint(1, 12), rng.randint(1, 5),
+                     rng.choice([status.CONFIRMED, status.CONFIRMED, status.PENDING]))
+            for _ in range(8):  # history
+                book(rng.choice(guests), rng.choice(ready), -rng.randint(7, 40), rng.randint(1, 5), status.CHECKED_OUT)
+            for _ in range(3):
+                book(rng.choice(guests), rng.choice(ready), rng.randint(2, 15), rng.randint(1, 4), status.CANCELLED)
         self.stdout.write(self.style.SUCCESS("Demo data ready."))

@@ -12,6 +12,12 @@ document.addEventListener("DOMContentLoaded", () => {
   if (toggle) toggle.addEventListener("click", () => setSidebar(!sidebar.classList.contains("open")));
   if (backdrop) backdrop.addEventListener("click", () => setSidebar(false));
 
+  document.querySelectorAll("form[data-confirm]").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+    });
+  });
+
   document.querySelectorAll("[data-autosubmit]").forEach((el) => {
     el.addEventListener("change", () => el.form.submit());
   });

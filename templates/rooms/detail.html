@@ -7,12 +7,13 @@
       <h1>Room {{ room.number }}</h1>
       <p class="muted">Floor {{ room.floor }} · {{ room.room_type.name }}</p>
     </div>
+    <div class="head-actions">
+      <a class="btn" href="{% url 'reservations:create' %}?room={{ room.pk }}"><i data-lucide="calendar-plus"></i>New reservation</a>
     {% if is_admin %}
-      <div class="head-actions">
         <a class="btn" href="{% url 'rooms:edit' room.pk %}"><i data-lucide="pencil"></i>Edit</a>
         <a class="btn btn-danger-ghost" href="{% url 'rooms:delete' room.pk %}"><i data-lucide="trash-2"></i>Delete</a>
-      </div>
     {% endif %}
+    </div>
   </div>
 
   <div class="detail-grid">
@@ -29,7 +30,7 @@
         <h2>Current stay</h2>
         {% if room.current_reservation %}
           <dl class="meta">
-            <div><dt>Guest</dt><dd>{{ room.current_reservation.guest.full_name }}</dd></div>
+            <div><dt>Guest</dt><dd><a href="{% url 'reservations:detail' room.current_reservation.pk %}">{{ room.current_reservation.guest.full_name }}</a></dd></div>
             <div><dt>Stay</dt><dd>{{ room.current_reservation.check_in|date:"j M Y" }} to {{ room.current_reservation.check_out|date:"j M Y" }}</dd></div>
             <div><dt>Guests</dt><dd>{{ room.current_reservation.guests_count }}</dd></div>
           </dl>
@@ -42,7 +43,7 @@
         <h2>Upcoming reservations</h2>
         {% for reservation in upcoming_reservations %}
           <div class="list-row">
-            <div><strong>{{ reservation.guest.full_name }}</strong><div class="muted">{{ reservation.check_in|date:"j M" }} to {{ reservation.check_out|date:"j M Y" }}</div></div>
+            <div><a href="{% url 'reservations:detail' reservation.pk %}"><strong>{{ reservation.guest.full_name }}</strong></a><div class="muted">{{ reservation.check_in|date:"j M" }} to {{ reservation.check_out|date:"j M Y" }}</div></div>
             <span class="badge">{{ reservation.get_status_display }}</span>
           </div>
         {% empty %}

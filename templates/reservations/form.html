@@ -1,0 +1,11 @@
+{% extends "form_page.html" %}
+{% load static %}
+{% block form_after_fields %}
+  <div class="price-summary" id="price-summary" aria-live="polite">
+    <span class="muted">Choose a room and dates to see the price.</span>
+  </div>
+{% endblock %}
+{% block extra_js %}
+  {{ room_data|json_script:"room-data" }}
+  <script src="{% static 'js/reservation_form.js' %}"></script>
+{% endblock %}
