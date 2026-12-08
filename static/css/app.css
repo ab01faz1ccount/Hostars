@@ -262,3 +262,24 @@ i[data-lucide], svg.lucide { width: 18px; height: 18px; flex: none; }
 .ev-confirmed { background: var(--accent-soft); color: var(--accent-dark); }
 .ev-completed { background: var(--maintenance-soft); color: #5c6672; }
 .ev-cancelled { background: var(--occupied-soft); color: #a33838; }
+
+/* Dashboard */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.kpi { display: flex; flex-direction: column; gap: 0.15rem; padding: 1rem 1.25rem; }
+.kpi-label { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+.kpi-value { font: 600 2rem/1.15 var(--font-display); font-variant-numeric: tabular-nums; }
+.kpi-sub { color: var(--muted); font-size: 0.82rem; }
+.kpi-available .kpi-value { color: var(--available); } .kpi-occupied .kpi-value { color: var(--occupied); }
+.kpi-cleaning .kpi-value { color: var(--cleaning); }
+.delta-up { color: var(--available); font-weight: 700; } .delta-down { color: var(--occupied); font-weight: 700; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; align-items: start; }
+.grid-2 > .span-2 { grid-column: 1 / -1; }
+.chart-wrap { position: relative; height: 250px; margin-top: 0.5rem; }
+.chart-fallback { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--muted); text-align: center; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.9rem; }
+.legend .chip { cursor: default; }
+.tiles { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tile { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 40px; border-radius: 8px; background: var(--tone-soft); border-left: 3px solid var(--tone); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 0.82rem; font-variant-numeric: tabular-nums; transition: transform 0.15s ease; }
+.tile:hover { transform: translateY(-2px); }
+@media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+.revenue-head { display: flex; align-items: baseline; gap: 0.75rem; margin: 0.25rem 0 0.25rem; flex-wrap: wrap; }

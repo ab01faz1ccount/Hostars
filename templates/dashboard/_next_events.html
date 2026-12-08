@@ -1,0 +1,12 @@
+<section class="card">
+  <h2>Next events</h2>
+  {% for event in d.next_events %}
+    <div class="list-row">
+      <div><a href="{% url 'events:detail' event.pk %}"><strong>{{ event.title }}</strong></a>
+        <div class="muted small">{{ event.venue.name }} · {{ event.start_datetime|date:"j M, H:i" }}</div></div>
+      <span class="badge ev-{{ event.status }}">{{ event.get_status_display }}</span>
+    </div>
+  {% empty %}
+    <p class="muted">No upcoming events.</p>
+  {% endfor %}
+</section>

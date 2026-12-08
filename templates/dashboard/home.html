@@ -1,6 +1,104 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Dashboard · StayFlow{% endblock %}
 {% block content %}
-  <div class="page-head"><h1>Dashboard</h1></div>
-  <div class="card"><p class="muted">Statistics and charts are added in a later stage.</p></div>
+  <div class="page-head">
+    <div><h1>Dashboard</h1><p class="muted">{{ d.today|date:"l, j F Y" }}</p></div>
+    <div class="head-actions">
+      <a class="btn" href="{% url 'guests:create' %}"><i data-lucide="user-plus"></i>New guest</a>
+      <a class="btn btn-primary" href="{% url 'reservations:create' %}"><i data-lucide="calendar-plus"></i>New reservation</a>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="card kpi"><span class="kpi-label">Occupancy</span><span class="kpi-value">{{ d.occupancy_percent }}%</span><span class="kpi-sub">of rooms that can be sold</span></div>
+    <div class="card kpi"><span class="kpi-label">Total rooms</span><span class="kpi-value">{{ d.total_rooms }}</span><span class="kpi-sub">{{ d.out_of_use }} out of use</span></div>
+    <div class="card kpi kpi-available"><span class="kpi-label">Available</span><span class="kpi-value">{{ d.available }}</span><span class="kpi-sub">ready to sell</span></div>
+    <div class="card kpi kpi-occupied"><span class="kpi-label">Occupied</span><span class="kpi-value">{{ d.occupied }}</span><span class="kpi-sub">guests in house</span></div>
+    <div class="card kpi kpi-cleaning"><span class="kpi-label">Need cleaning</span><span class="kpi-value">{{ d.cleaning }}</span><span class="kpi-sub"><a href="{% url 'housekeeping:board' %}">Open housekeeping</a></span></div>
+    <div class="card kpi"><span class="kpi-label">Active reservations</span><span class="kpi-value">{{ d.active_reservations }}</span><span class="kpi-sub">pending, confirmed or in house</span></div>
+    <div class="card kpi"><span class="kpi-label">Check-ins today</span><span class="kpi-value">{{ d.arrivals_today }}</span><span class="kpi-sub">{{ d.arrivals_done }} arrived</span></div>
+    <div class="card kpi"><span class="kpi-label">Check-outs today</span><span class="kpi-value">{{ d.departures_today }}</span><span class="kpi-sub">{{ d.departures_done }} departed</span></div>
+  </div>
+
+  <div class="grid-2">
+    <section class="card">
+      <h2>Occupancy</h2>
+      <p class="muted small">Last 7 nights and a 6-night forecast from confirmed bookings.</p>
+      <div class="chart-wrap"><canvas id="chart-occupancy" aria-label="Occupancy by night" role="img"></canvas></div>
+    </section>
+    <section class="card">
+      <h2>Arrivals and departures</h2>
+      <p class="muted small">Next 7 days.</p>
+      <div class="chart-wrap"><canvas id="chart-flow" aria-label="Arrivals and departures per day" role="img"></canvas></div>
+    </section>
+  </div>
+
+  <div class="grid-2">
+    <section class="card">
+      <h2>Room status</h2>
+      <div class="legend">
+        <span class="chip chip-available"><i class="dot"></i>Available <span>{{ d.available }}</span></span>
+        <span class="chip chip-occupied"><i class="dot"></i>Occupied <span>{{ d.occupied }}</span></span>
+        <span class="chip chip-cleaning"><i class="dot"></i>Cleaning <span>{{ d.cleaning }}</span></span>
+        <span class="chip chip-maintenance"><i class="dot"></i>Out of use <span>{{ d.out_of_use }}</span></span>
+      </div>
+      <div class="tiles">
+        {% for room in d.rooms %}
+          <a href="{% url 'rooms:detail' room.pk %}" class="tile status-{{ room.display_status }}" title="Room {{ room.number }}: {{ room.display_label }}">{{ room.number }}</a>
+        {% empty %}
+          <p class="muted">No rooms yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    {% if d.revenue %}
+      <section class="card">
+        <h2>Revenue this month</h2>
+        <div class="revenue-head">
+          <span class="kpi-value">{{ d.revenue.this_month|floatformat:"0g" }}</span>
+          <span class="kpi-sub">
+            {% if d.revenue.change_percent is None %}no earlier month to compare
+            {% elif d.revenue.change_percent >= 0 %}<span class="delta-up">+{{ d.revenue.change_percent }}%</span> vs last month
+            {% else %}<span class="delta-down">{{ d.revenue.change_percent }}%</span> vs last month{% endif %}
+          </span>
+        </div>
+        <p class="muted small">Booked revenue by arrival month, excluding pending and cancelled reservations.</p>
+        <div class="chart-wrap"><canvas id="chart-revenue" aria-label="Monthly revenue" role="img"></canvas></div>
+      </section>
+    {% else %}
+      {% include "dashboard/_next_events.html" %}
+    {% endif %}
+  </div>
+
+  <div class="grid-2">
+    <section class="card table-card {% if not d.revenue %}span-2{% endif %}">
+      <h2 class="card-title">Recent reservations</h2>
+      <div class="table-scroll">
+        <table class="table">
+          <thead><tr><th>Guest</th><th>Room</th><th>Stay</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for reservation in d.recent_reservations %}
+              <tr>
+                <td><a href="{% url 'reservations:detail' reservation.pk %}"><strong>{{ reservation.guest.full_name }}</strong></a></td>
+                <td>{{ reservation.room.number }}</td>
+                <td>{{ reservation.check_in|date:"j M" }} to {{ reservation.check_out|date:"j M" }}</td>
+                <td><span class="badge res-{{ reservation.status }}">{{ reservation.get_status_display }}</span></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="empty">No reservations yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% if d.revenue %}{% include "dashboard/_next_events.html" %}{% endif %}
+  </div>
+
+  {{ d.charts|json_script:"dashboard-data" }}
+{% endblock %}
+
+{% block extra_js %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="{% static 'js/dashboard.js' %}"></script>
 {% endblock %}
