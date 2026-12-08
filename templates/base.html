@@ -9,9 +9,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314202b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23b8924f'/%3E%3C/svg%3E">
   {% block extra_head %}{% endblock %}
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   {% with url_name=request.resolver_match.url_name namespace=request.resolver_match.namespace %}
   <div class="shell">
     <aside class="sidebar" id="sidebar">
@@ -20,42 +22,45 @@
       </a>
       <nav class="nav">
         {% if is_admin or is_reception %}
-          <a href="{% url 'dashboard:home' %}" class="nav-link {% if namespace == 'dashboard' %}active{% endif %}">
+          <a href="{% url 'dashboard:home' %}" class="nav-link {% if namespace == 'dashboard' %}active{% endif %}" {% if namespace == 'dashboard' %}aria-current="page"{% endif %}>
             <i data-lucide="layout-dashboard"></i>Dashboard
           </a>
         {% endif %}
         {% if is_admin or is_reception %}
-          <a href="{% url 'rooms:overview' %}" class="nav-link {% if namespace == 'rooms' and 'type' not in url_name %}active{% endif %}">
+          <a href="{% url 'rooms:overview' %}" class="nav-link {% if namespace == 'rooms' and 'type' not in url_name %}active{% endif %}" {% if namespace == 'rooms' and 'type' not in url_name %}aria-current="page"{% endif %}>
             <i data-lucide="bed-double"></i>Rooms
           </a>
         {% endif %}
         {% if is_admin or is_reception %}
-          <a href="{% url 'reservations:list' %}" class="nav-link {% if namespace == 'reservations' %}active{% endif %}">
+          <a href="{% url 'reservations:list' %}" class="nav-link {% if namespace == 'reservations' %}active{% endif %}" {% if namespace == 'reservations' %}aria-current="page"{% endif %}>
             <i data-lucide="calendar-check"></i>Reservations
           </a>
         {% endif %}
         {% if is_admin or is_reception %}
-          <a href="{% url 'guests:list' %}" class="nav-link {% if namespace == 'guests' %}active{% endif %}">
+          <a href="{% url 'guests:list' %}" class="nav-link {% if namespace == 'guests' %}active{% endif %}" {% if namespace == 'guests' %}aria-current="page"{% endif %}>
             <i data-lucide="users"></i>Guests
           </a>
         {% endif %}
         {% if is_admin or is_reception %}
-          <a href="{% url 'events:list' %}" class="nav-link {% if namespace == 'events' and 'venue' not in url_name %}active{% endif %}">
+          <a href="{% url 'events:list' %}" class="nav-link {% if namespace == 'events' and 'venue' not in url_name %}active{% endif %}" {% if namespace == 'events' and 'venue' not in url_name %}aria-current="page"{% endif %}>
             <i data-lucide="calendar-days"></i>Events
           </a>
-          <a href="{% url 'events:venue_list' %}" class="nav-link {% if namespace == 'events' and 'venue' in url_name %}active{% endif %}">
+          <a href="{% url 'events:venue_list' %}" class="nav-link {% if namespace == 'events' and 'venue' in url_name %}active{% endif %}" {% if namespace == 'events' and 'venue' in url_name %}aria-current="page"{% endif %}>
             <i data-lucide="building-2"></i>Venues
           </a>
         {% endif %}
-        <a href="{% url 'housekeeping:board' %}" class="nav-link {% if namespace == 'housekeeping' %}active{% endif %}">
+        <a href="{% url 'housekeeping:board' %}" class="nav-link {% if namespace == 'housekeeping' %}active{% endif %}" {% if namespace == 'housekeeping' %}aria-current="page"{% endif %}>
           <i data-lucide="sparkles"></i>Housekeeping
         </a>
         {% if is_admin %}
-          <a href="{% url 'rooms:type_list' %}" class="nav-link {% if namespace == 'rooms' and 'type' in url_name %}active{% endif %}">
+          <a href="{% url 'rooms:type_list' %}" class="nav-link {% if namespace == 'rooms' and 'type' in url_name %}active{% endif %}" {% if namespace == 'rooms' and 'type' in url_name %}aria-current="page"{% endif %}>
             <i data-lucide="layers"></i>Room types
           </a>
         {% endif %}
       </nav>
+      {% if user.is_staff %}
+        <a class="nav-link nav-footer" href="{% url 'admin:index' %}"><i data-lucide="settings"></i>User management</a>
+      {% endif %}
     </aside>
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
@@ -75,7 +80,7 @@
         {% endif %}
       </header>
 
-      <main class="page">
+      <main class="page" id="main" tabindex="-1">
         {% if messages %}
           <div class="messages">
             {% for message in messages %}

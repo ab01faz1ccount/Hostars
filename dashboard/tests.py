@@ -210,3 +210,20 @@ class DashboardQueryTests(DashboardTestCase):
             self.stay(self.room(), start=1, nights=1)
         with self.assertNumQueries(13):
             self.client.get(reverse("dashboard:home"))
+
+
+class ErrorPageTests(DashboardTestCase):
+    def test_unknown_url_renders_the_custom_404_page(self):
+        self.login(ADMIN)
+        response = self.client.get("/definitely-not-a-page/")
+        self.assertEqual(response.status_code, 404)
+        self.assertTemplateUsed(response, "404.html")
+
+    def test_404_page_also_works_for_anonymous_visitors(self):
+        self.assertEqual(self.client.get("/definitely-not-a-page/").status_code, 404)
+
+    def test_navigation_marks_the_current_section(self):
+        self.login(ADMIN)
+        html = self.client.get(reverse("rooms:overview")).content.decode()
+        self.assertEqual(html.count('aria-current="page"'), 1)
+        self.assertIn("Skip to content", html)

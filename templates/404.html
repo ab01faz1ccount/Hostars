@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Page not found · StayFlow{% endblock %}
+{% block content %}
+  <div class="error-page">
+    <h1>404</h1>
+    <p class="muted">We could not find that page. It may have been moved or deleted.</p>
+    <a class="btn btn-primary" href="{% url 'dashboard:home' %}">Back to dashboard</a>
+  </div>
+{% endblock %}

@@ -1,6 +1,5 @@
 from collections import Counter
 from itertools import groupby
-from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError

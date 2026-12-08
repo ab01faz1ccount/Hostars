@@ -75,7 +75,7 @@
     <section class="card table-card {% if not d.revenue %}span-2{% endif %}">
       <h2 class="card-title">Recent reservations</h2>
       <div class="table-scroll">
-        <table class="table">
+        <table class="table table-stack">
           <thead><tr><th>Guest</th><th>Room</th><th>Stay</th><th>Status</th></tr></thead>
           <tbody>
             {% for reservation in d.recent_reservations %}

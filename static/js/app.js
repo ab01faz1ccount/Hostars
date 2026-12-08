@@ -12,6 +12,33 @@ document.addEventListener("DOMContentLoaded", () => {
   if (toggle) toggle.addEventListener("click", () => setSidebar(!sidebar.classList.contains("open")));
   if (backdrop) backdrop.addEventListener("click", () => setSidebar(false));
 
+  // Stacked-card tables on small screens: copy each column header onto its cells.
+  document.querySelectorAll("table.table-stack").forEach((table) => {
+    const labels = [...table.querySelectorAll("thead th")].map((th) => th.textContent.trim());
+    table.querySelectorAll("tbody tr").forEach((row) => {
+      [...row.children].forEach((cell, index) => {
+        if (cell.colSpan !== 1) return;
+        cell.dataset.label = labels[index] || "";
+        // One wrapper element keeps a cell's text, badges and line breaks together next to its label.
+        const wrapper = document.createElement("span");
+        wrapper.className = "cell-value";
+        wrapper.append(...cell.childNodes);
+        cell.append(wrapper);
+      });
+    });
+  });
+
+  // Let people dismiss flash messages.
+  document.querySelectorAll(".messages .message").forEach((message) => {
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "message-close";
+    close.setAttribute("aria-label", "Dismiss message");
+    close.textContent = "×";
+    close.addEventListener("click", () => message.remove());
+    message.append(close);
+  });
+
   document.querySelectorAll("form[data-confirm]").forEach((form) => {
     form.addEventListener("submit", (event) => {
       if (!window.confirm(form.dataset.confirm)) event.preventDefault();
