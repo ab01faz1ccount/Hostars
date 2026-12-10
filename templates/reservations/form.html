@@ -1,12 +1,12 @@
 {% extends "form_page.html" %}
 {% load static %}
 {% block form_after_fields %}
-  <p class="help"><a href="{% url 'guests:create' %}?next={{ request.get_full_path|urlencode }}">Guest not listed? Add a new guest</a></p>
-  <div class="price-summary" id="price-summary" aria-live="polite">
-    <span class="muted">Choose a room and dates to see the price.</span>
+  <p class="help"><a href="{% url 'guests:create' %}?next={{ request.get_full_path|urlencode }}">مهمان در فهرست نیست؟ مهمان جدید ثبت کنید</a></p>
+  <div class="price-summary" id="price-summary" aria-live="polite"
+       data-quote-url="{% url 'reservations:quote' %}" data-exclude="{{ form.instance.pk|default:'' }}">
+    <span class="muted">برای دیدن قیمت و وضعیت رزرو، اتاق و تاریخ‌ها را انتخاب کنید.</span>
   </div>
 {% endblock %}
 {% block extra_js %}
-  {{ room_data|json_script:"room-data" }}
   <script src="{% static 'js/reservation_form.js' %}"></script>
 {% endblock %}

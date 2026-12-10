@@ -8,7 +8,7 @@ DEMO_USERS = [
     ("reception_demo", RECEPTION, False),
     ("housekeeping_demo", HOUSEKEEPING, False),
 ]
-DEMO_PASSWORD = "stayflow-demo-123"
+DEMO_PASSWORD = "hostars-demo-123"
 
 
 class Command(BaseCommand):

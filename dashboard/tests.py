@@ -11,7 +11,9 @@ from guests.models import Guest
 from reservations.models import Reservation
 from rooms.models import Room, RoomType
 
-from .services import _add_months, build_dashboard
+from accounts.persian import jalali_format, jalali_month_start, shift_jalali_month, to_jalali
+
+from .services import build_dashboard
 
 Status = Reservation.Status
 
@@ -121,7 +123,7 @@ class ChartDataTests(DashboardTestCase):
         series = build_dashboard()["charts"]["occupancy"]
         self.assertEqual(len(series["labels"]), 14)
         self.assertEqual(len(series["values"]), 14)
-        self.assertEqual(series["labels"][series["today_index"]], f"{self.today:%d %b}")
+        self.assertEqual(series["labels"][series["today_index"]], jalali_format(self.today, "j F"))
 
     def test_occupancy_values_use_nights_not_checkout_days(self):
         for _ in range(2):
@@ -166,8 +168,9 @@ class RevenueTests(DashboardTestCase):
         self.assertEqual(revenue["values"][-1], 300.0)
 
     def test_revenue_is_bucketed_by_arrival_month_with_change_percent(self):
-        month_start = self.today.replace(day=1)
-        last_month = _add_months(month_start, -1)
+        current = to_jalali(self.today)
+        month_start = jalali_month_start(current.year, current.month)
+        last_month = jalali_month_start(*shift_jalali_month(current.year, current.month, -1))
         Reservation.objects.create(guest=self.guest, room=self.room(), check_in=last_month, check_out=last_month + timedelta(days=2),
                                    status=Status.CHECKED_OUT, total_price=Decimal("400.00"))
         Reservation.objects.create(guest=self.guest, room=self.room(), check_in=month_start, check_out=month_start + timedelta(days=2),
@@ -188,15 +191,20 @@ class RevenueTests(DashboardTestCase):
     def test_reception_does_not_see_revenue_but_admin_does(self):
         self.stay(self.room(), start=0)
         self.login(RECEPTION)
-        self.assertNotContains(self.client.get(reverse("dashboard:home")), "Revenue this month")
+        self.assertNotContains(self.client.get(reverse("dashboard:home")), "درآمد این ماه")
         self.client.logout()
         self.login(ADMIN)
-        self.assertContains(self.client.get(reverse("dashboard:home")), "Revenue this month")
+        self.assertContains(self.client.get(reverse("dashboard:home")), "درآمد این ماه")
 
-    def test_add_months_handles_year_boundaries(self):
-        from datetime import date
-        self.assertEqual(_add_months(date(2026, 1, 15), -1), date(2025, 12, 1))
-        self.assertEqual(_add_months(date(2026, 12, 3), 1), date(2027, 1, 1))
+    def test_jalali_months_roll_over_year_boundaries(self):
+        self.assertEqual(shift_jalali_month(1405, 1, -1), (1404, 12))
+        self.assertEqual(shift_jalali_month(1405, 12, 1), (1406, 1))
+        self.assertEqual(shift_jalali_month(1405, 9, -5), (1405, 4))
+
+    def test_revenue_chart_uses_jalali_month_names(self):
+        labels = build_dashboard(include_revenue=True)["revenue"]["labels"]
+        self.assertEqual(len(labels), 6)
+        self.assertEqual(labels[-1], jalali_format(self.today, "F"))
 
 
 class DashboardQueryTests(DashboardTestCase):
@@ -226,4 +234,4 @@ class ErrorPageTests(DashboardTestCase):
         self.login(ADMIN)
         html = self.client.get(reverse("rooms:overview")).content.decode()
         self.assertEqual(html.count('aria-current="page"'), 1)
-        self.assertIn("Skip to content", html)
+        self.assertIn("پرش به محتوا", html)

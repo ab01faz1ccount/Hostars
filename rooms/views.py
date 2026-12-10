@@ -117,10 +117,10 @@ def room_create(request):
     form = RoomForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         room = form.save()
-        messages.success(request, f"Room {room.number} created.")
+        messages.success(request, f"اتاق {room.number} ساخته شد.")
         return redirect("rooms:detail", pk=room.pk)
     return render(request, "form_page.html", {
-        "form": form, "title": "New room", "cancel_href": reverse("rooms:overview"), "submit_label": "Create room",
+        "form": form, "title": "اتاق جدید", "cancel_href": reverse("rooms:overview"), "submit_label": "ساخت اتاق",
     })
 
 
@@ -130,10 +130,10 @@ def room_edit(request, pk):
     form = RoomForm(request.POST or None, instance=room)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, f"Room {room.number} updated.")
+        messages.success(request, f"اتاق {room.number} به‌روز شد.")
         return redirect("rooms:detail", pk=room.pk)
     return render(request, "form_page.html", {
-        "form": form, "title": f"Edit room {room.number}", "cancel_href": reverse("rooms:detail", args=[room.pk]), "submit_label": "Save changes",
+        "form": form, "title": f"ویرایش اتاق {room.number}", "cancel_href": reverse("rooms:detail", args=[room.pk]), "submit_label": "ذخیره تغییرات",
     })
 
 
@@ -146,14 +146,14 @@ def room_delete(request, pk):
         except ProtectedError:
             messages.error(
                 request,
-                f"Room {room.number} has reservations and cannot be deleted. Set it to Out of Service instead.",
+                f"اتاق {room.number} رزرو دارد و قابل حذف نیست. به‌جای حذف آن را «خارج از سرویس» کنید.",
             )
             return redirect("rooms:detail", pk=room.pk)
-        messages.success(request, f"Room {room.number} deleted.")
+        messages.success(request, f"اتاق {room.number} حذف شد.")
         return redirect("rooms:overview")
     return render(request, "confirm_delete.html", {
-        "title": f"Delete room {room.number}?",
-        "message": "This cannot be undone. Rooms with reservations cannot be deleted.",
+        "title": f"حذف اتاق {room.number}؟",
+        "message": "این کار قابل بازگشت نیست. اتاقی که رزرو دارد حذف نمی‌شود.",
         "cancel_href": reverse("rooms:detail", args=[room.pk]),
     })
 
@@ -169,9 +169,9 @@ def room_set_status(request, pk):
         except ValidationError as error:
             messages.error(request, error.messages[0])
         else:
-            messages.success(request, f"Room {room.number} is now {room.get_status_display()}.")
+            messages.success(request, f"وضعیت اتاق {room.number} به «{room.get_status_display()}» تغییر کرد.")
     else:
-        messages.error(request, "Choose a valid status.")
+        messages.error(request, "یک وضعیت معتبر انتخاب کنید.")
     return redirect("rooms:detail", pk=room.pk)
 
 
@@ -188,10 +188,10 @@ def roomtype_create(request):
     form = RoomTypeForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         room_type = form.save()
-        messages.success(request, f"Room type {room_type.name} created.")
+        messages.success(request, f"نوع اتاق «{room_type.name}» ساخته شد.")
         return redirect("rooms:type_list")
     return render(request, "form_page.html", {
-        "form": form, "title": "New room type", "cancel_href": reverse("rooms:type_list"), "submit_label": "Create room type",
+        "form": form, "title": "نوع اتاق جدید", "cancel_href": reverse("rooms:type_list"), "submit_label": "ساخت نوع اتاق",
     })
 
 
@@ -201,10 +201,10 @@ def roomtype_edit(request, pk):
     form = RoomTypeForm(request.POST or None, request.FILES or None, instance=room_type)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, f"Room type {room_type.name} updated.")
+        messages.success(request, f"نوع اتاق «{room_type.name}» به‌روز شد.")
         return redirect("rooms:type_list")
     return render(request, "form_page.html", {
-        "form": form, "title": f"Edit {room_type.name}", "cancel_href": reverse("rooms:type_list"), "submit_label": "Save changes",
+        "form": form, "title": f"ویرایش «{room_type.name}»", "cancel_href": reverse("rooms:type_list"), "submit_label": "ذخیره تغییرات",
     })
 
 
@@ -215,12 +215,12 @@ def roomtype_delete(request, pk):
         try:
             room_type.delete()
         except ProtectedError:
-            messages.error(request, f"{room_type.name} is used by existing rooms and cannot be deleted.")
+            messages.error(request, f"«{room_type.name}» برای اتاق‌های موجود استفاده شده و قابل حذف نیست.")
         else:
-            messages.success(request, f"Room type {room_type.name} deleted.")
+            messages.success(request, f"نوع اتاق «{room_type.name}» حذف شد.")
         return redirect("rooms:type_list")
     return render(request, "confirm_delete.html", {
-        "title": f"Delete {room_type.name}?",
-        "message": "Room types that are used by rooms cannot be deleted.",
+        "title": f"حذف «{room_type.name}»؟",
+        "message": "نوع اتاقی که اتاق‌ها از آن استفاده می‌کنند حذف نمی‌شود.",
         "cancel_href": reverse("rooms:type_list"),
     })

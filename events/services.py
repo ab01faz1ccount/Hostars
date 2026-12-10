@@ -3,6 +3,8 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
+from accounts.persian import jalali_format
+
 from .models import Event, Venue
 
 Status = Event.Status
@@ -34,9 +36,9 @@ def save_event(event, user=None):
     conflict = find_conflicts(event.venue, event.start_datetime, event.end_datetime, exclude_pk=event.pk).first()
     if conflict:
         raise ValidationError(
-            f"{event.venue.name} is already booked for \"{conflict.title}\" "
-            f"({timezone.localtime(conflict.start_datetime):%d %b %H:%M} to "
-            f"{timezone.localtime(conflict.end_datetime):%d %b %H:%M})."
+            f"سالن {event.venue.name} برای «{conflict.title}» "
+            f"({jalali_format(conflict.start_datetime, 'j F H:i')} تا {jalali_format(conflict.end_datetime, 'j F H:i')}) "
+            "رزرو شده است."
         )
     if event.pk is None and user is not None:
         event.created_by = user
@@ -44,15 +46,15 @@ def save_event(event, user=None):
     return event
 
 
-def _require_status(event, allowed, verb):
+def _require_status(event, allowed):
     if event.status not in allowed:
-        names = " or ".join(Status(s).label for s in allowed)
-        raise ValidationError(f"Only {names} events can be {verb}.")
+        names = " یا ".join(f"«{Status(status).label}»" for status in allowed)
+        raise ValidationError(f"این عملیات فقط برای رویدادهای {names} ممکن است.")
 
 
 @transaction.atomic
 def confirm_event(event, user=None):
-    _require_status(event, [Status.PLANNED], "confirmed")
+    _require_status(event, [Status.PLANNED])
     event.status = Status.CONFIRMED
     event.save(update_fields=["status"])
     return event
@@ -60,9 +62,9 @@ def confirm_event(event, user=None):
 
 @transaction.atomic
 def complete_event(event, user=None):
-    _require_status(event, [Status.CONFIRMED], "completed")
+    _require_status(event, [Status.CONFIRMED])
     if event.start_datetime > timezone.now():
-        raise ValidationError("An event cannot be completed before it has started.")
+        raise ValidationError("رویدادی که هنوز شروع نشده را نمی‌توان «برگزارشده» ثبت کرد.")
     event.status = Status.COMPLETED
     event.save(update_fields=["status"])
     return event
@@ -70,7 +72,7 @@ def complete_event(event, user=None):
 
 @transaction.atomic
 def cancel_event(event, user=None):
-    _require_status(event, [Status.PLANNED, Status.CONFIRMED], "cancelled")
+    _require_status(event, [Status.PLANNED, Status.CONFIRMED])
     event.status = Status.CANCELLED
     event.save(update_fields=["status"])
     return event

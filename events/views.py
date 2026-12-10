@@ -18,9 +18,9 @@ from .models import Event, Venue
 ROLES = (ADMIN, RECEPTION)
 
 ACTIONS = {
-    "confirm": (services.confirm_event, "confirmed"),
-    "complete": (services.complete_event, "marked as completed"),
-    "cancel": (services.cancel_event, "cancelled"),
+    "confirm": (services.confirm_event, "رویداد تأیید شد."),
+    "complete": (services.complete_event, "رویداد برگزارشده ثبت شد."),
+    "cancel": (services.cancel_event, "رویداد لغو شد."),
 }
 
 
@@ -73,10 +73,10 @@ def event_create(request):
         except ValidationError as error:
             form.add_error(None, error)
         else:
-            messages.success(request, "Event created.")
+            messages.success(request, "رویداد ثبت شد.")
             return redirect("events:detail", pk=event.pk)
     return render(request, "form_page.html", {
-        "form": form, "title": "New event", "submit_label": "Create event", "cancel_href": reverse("events:list"),
+        "form": form, "title": "رویداد جدید", "submit_label": "ثبت رویداد", "cancel_href": reverse("events:list"),
     })
 
 
@@ -84,7 +84,7 @@ def event_create(request):
 def event_edit(request, pk):
     event = get_object_or_404(Event.objects.select_related("venue"), pk=pk)
     if not event.is_editable:
-        messages.error(request, "Only planned or confirmed events can be edited.")
+        messages.error(request, "فقط رویدادهای برنامه‌ریزی‌شده یا تأییدشده قابل ویرایش هستند.")
         return redirect("events:detail", pk=event.pk)
 
     form = EventForm(request.POST or None, instance=event, user=request.user)
@@ -95,10 +95,10 @@ def event_edit(request, pk):
         except ValidationError as error:
             form.add_error(None, error)
         else:
-            messages.success(request, "Event updated.")
+            messages.success(request, "رویداد به‌روز شد.")
             return redirect("events:detail", pk=event.pk)
     return render(request, "form_page.html", {
-        "form": form, "title": "Edit event", "submit_label": "Save changes",
+        "form": form, "title": "ویرایش رویداد", "submit_label": "ذخیره تغییرات",
         "cancel_href": reverse("events:detail", args=[pk]),
     })
 
@@ -108,14 +108,14 @@ def event_edit(request, pk):
 def event_action(request, pk, action):
     if action not in ACTIONS:
         raise Http404
-    handler, past_tense = ACTIONS[action]
+    handler, success_message = ACTIONS[action]
     event = get_object_or_404(Event.objects.select_related("venue"), pk=pk)
     try:
         handler(event, request.user)
     except ValidationError as error:
         messages.error(request, error.messages[0])
     else:
-        messages.success(request, f"Event {past_tense}.")
+        messages.success(request, success_message)
     return redirect("events:detail", pk=event.pk)
 
 
@@ -123,14 +123,14 @@ def event_action(request, pk, action):
 def event_delete(request, pk):
     event = get_object_or_404(Event, pk=pk)
     if event.status not in (Event.Status.PLANNED, Event.Status.CANCELLED):
-        messages.error(request, "Only planned or cancelled events can be deleted.")
+        messages.error(request, "فقط رویدادهای برنامه‌ریزی‌شده یا لغوشده قابل حذف هستند.")
         return redirect("events:detail", pk=event.pk)
     if request.method == "POST":
         event.delete()
-        messages.success(request, "Event deleted.")
+        messages.success(request, "رویداد حذف شد.")
         return redirect("events:list")
     return render(request, "confirm_delete.html", {
-        "title": f"Delete \"{event.title}\"?", "message": "This cannot be undone.",
+        "title": f"حذف «{event.title}»؟", "message": "این کار قابل بازگشت نیست.",
         "cancel_href": reverse("events:detail", args=[pk]),
     })
 
@@ -163,10 +163,10 @@ def venue_create(request):
     form = VenueForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         venue = form.save()
-        messages.success(request, f"Venue {venue.name} created.")
+        messages.success(request, f"سالن «{venue.name}» ساخته شد.")
         return redirect("events:venue_detail", pk=venue.pk)
     return render(request, "form_page.html", {
-        "form": form, "title": "New venue", "submit_label": "Create venue", "cancel_href": reverse("events:venue_list"),
+        "form": form, "title": "سالن جدید", "submit_label": "ساخت سالن", "cancel_href": reverse("events:venue_list"),
     })
 
 
@@ -176,10 +176,10 @@ def venue_edit(request, pk):
     form = VenueForm(request.POST or None, instance=venue)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, f"Venue {venue.name} updated.")
+        messages.success(request, f"سالن «{venue.name}» به‌روز شد.")
         return redirect("events:venue_detail", pk=venue.pk)
     return render(request, "form_page.html", {
-        "form": form, "title": f"Edit {venue.name}", "submit_label": "Save changes",
+        "form": form, "title": f"ویرایش «{venue.name}»", "submit_label": "ذخیره تغییرات",
         "cancel_href": reverse("events:venue_detail", args=[pk]),
     })
 
@@ -191,11 +191,11 @@ def venue_delete(request, pk):
         try:
             venue.delete()
         except ProtectedError:
-            messages.error(request, f"{venue.name} has events and cannot be deleted. Mark it inactive instead.")
+            messages.error(request, f"«{venue.name}» رویداد دارد و قابل حذف نیست. به‌جای حذف آن را غیرفعال کنید.")
             return redirect("events:venue_detail", pk=venue.pk)
-        messages.success(request, f"Venue {venue.name} deleted.")
+        messages.success(request, f"سالن «{venue.name}» حذف شد.")
         return redirect("events:venue_list")
     return render(request, "confirm_delete.html", {
-        "title": f"Delete {venue.name}?", "message": "Venues that have events cannot be deleted.",
+        "title": f"حذف «{venue.name}»؟", "message": "سالنی که رویداد دارد حذف نمی‌شود.",
         "cancel_href": reverse("events:venue_detail", args=[pk]),
     })

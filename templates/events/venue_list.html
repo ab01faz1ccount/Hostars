@@ -1,26 +1,26 @@
 {% extends "base.html" %}
-{% block title %}Venues · StayFlow{% endblock %}
+{% block title %}سالن‌ها · HosTars{% endblock %}
 {% block content %}
   <div class="page-head">
-    <div><h1>Venues</h1><p class="muted">Conference rooms, meeting rooms and halls that can be booked for events.</p></div>
-    {% if is_admin %}<a class="btn btn-primary" href="{% url 'events:venue_create' %}"><i data-lucide="plus"></i>New venue</a>{% endif %}
+    <div><h1>سالن‌ها</h1><p class="muted">سالن‌های کنفرانس، اتاق‌های جلسه و تالارهایی که برای رویداد قابل رزرو هستند.</p></div>
+    {% if is_admin %}<a class="btn btn-primary" href="{% url 'events:venue_create' %}"><i data-lucide="plus"></i>سالن جدید</a>{% endif %}
   </div>
   <div class="card table-card">
     <div class="table-scroll">
       <table class="table table-stack">
-        <thead><tr><th>Venue</th><th>Type</th><th>Capacity</th><th>Upcoming events</th><th>Status</th><th></th></tr></thead>
+        <thead><tr><th>سالن</th><th>نوع</th><th>ظرفیت</th><th>رویدادهای پیش‌رو</th><th>وضعیت</th><th></th></tr></thead>
         <tbody>
           {% for venue in venues %}
             <tr>
               <td><a href="{% url 'events:venue_detail' venue.pk %}"><strong>{{ venue.name }}</strong></a></td>
               <td>{{ venue.get_venue_type_display }}</td>
-              <td>{{ venue.capacity }}</td>
+              <td>{{ venue.capacity }} نفر</td>
               <td>{{ venue.upcoming_count }}</td>
-              <td>{% if venue.is_active %}<span class="badge status-available"><i class="dot"></i>Active</span>{% else %}<span class="badge status-maintenance"><i class="dot"></i>Inactive</span>{% endif %}</td>
-              <td class="row-actions"><a class="btn btn-sm" href="{% url 'events:venue_detail' venue.pk %}">Open</a></td>
+              <td>{% if venue.is_active %}<span class="badge status-available"><i class="dot"></i>فعال</span>{% else %}<span class="badge status-maintenance"><i class="dot"></i>غیرفعال</span>{% endif %}</td>
+              <td class="row-actions"><a class="btn btn-sm" href="{% url 'events:venue_detail' venue.pk %}">مشاهده</a></td>
             </tr>
           {% empty %}
-            <tr><td colspan="6" class="empty">No venues yet.</td></tr>
+            <tr><td colspan="6" class="empty">هنوز سالنی ثبت نشده است.</td></tr>
           {% endfor %}
         </tbody>
       </table>

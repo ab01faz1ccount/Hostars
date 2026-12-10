@@ -1,51 +1,52 @@
 {% extends "base.html" %}
-{% block title %}Reservations · StayFlow{% endblock %}
+{% load persian %}
+{% block title %}رزروها · HosTars{% endblock %}
 {% block content %}
   <div class="page-head">
-    <div><h1>Reservations</h1><p class="muted">{{ page_obj.paginator.count }} result{{ page_obj.paginator.count|pluralize }}</p></div>
-    <a class="btn btn-primary" href="{% url 'reservations:create' %}"><i data-lucide="plus"></i>New reservation</a>
+    <div><h1>رزروها</h1><p class="muted">{{ page_obj.paginator.count }} مورد</p></div>
+    <a class="btn btn-primary" href="{% url 'reservations:create' %}"><i data-lucide="plus"></i>رزرو جدید</a>
   </div>
 
   <form method="get" class="card filter-bar">
     <div class="field grow">
-      <label for="{{ filter_form.q.id_for_label }}">Search</label>
-      <input type="search" name="q" id="{{ filter_form.q.id_for_label }}" value="{{ filter_form.q.value|default:'' }}" placeholder="Guest name, phone, email or room">
+      <label for="{{ filter_form.q.id_for_label }}">جستجو</label>
+      <input type="search" name="q" id="{{ filter_form.q.id_for_label }}" value="{{ filter_form.q.value|default:'' }}" placeholder="نام مهمان، تلفن، ایمیل یا شماره اتاق">
     </div>
     <div class="field">
-      <label for="{{ filter_form.status.id_for_label }}">Status</label>
+      <label for="{{ filter_form.status.id_for_label }}">وضعیت</label>
       {{ filter_form.status }}
     </div>
     <div class="field">
-      <label for="{{ filter_form.date_from.id_for_label }}">Stay from</label>
+      <label for="{{ filter_form.date_from.id_for_label }}">اقامت از</label>
       {{ filter_form.date_from }}
     </div>
     <div class="field">
-      <label for="{{ filter_form.date_to.id_for_label }}">Stay until</label>
+      <label for="{{ filter_form.date_to.id_for_label }}">اقامت تا</label>
       {{ filter_form.date_to }}
     </div>
     <div class="filter-actions">
-      <button type="submit" class="btn btn-primary">Filter</button>
-      <a class="btn" href="{% url 'reservations:list' %}">Clear</a>
+      <button type="submit" class="btn btn-primary">اعمال فیلتر</button>
+      <a class="btn" href="{% url 'reservations:list' %}">پاک‌کردن</a>
     </div>
   </form>
 
   <div class="card table-card">
     <div class="table-scroll">
       <table class="table table-stack">
-        <thead><tr><th>Guest</th><th>Room</th><th>Stay</th><th>Nights</th><th>Status</th><th>Total</th><th></th></tr></thead>
+        <thead><tr><th>مهمان</th><th>اتاق</th><th>اقامت</th><th>تعداد شب</th><th>وضعیت</th><th>مبلغ کل</th><th></th></tr></thead>
         <tbody>
           {% for reservation in page_obj %}
             <tr>
               <td><strong>{{ reservation.guest.full_name }}</strong></td>
               <td>{{ reservation.room.number }} <span class="muted">{{ reservation.room.room_type.name }}</span></td>
-              <td>{{ reservation.check_in|date:"j M" }} to {{ reservation.check_out|date:"j M Y" }}</td>
+              <td>{{ reservation.check_in|jdate:"j F" }} تا {{ reservation.check_out|jdate:"j F Y" }}</td>
               <td>{{ reservation.nights }}</td>
               <td><span class="badge res-{{ reservation.status }}">{{ reservation.get_status_display }}</span></td>
-              <td>{{ reservation.total_price }}</td>
-              <td class="row-actions"><a class="btn btn-sm" href="{% url 'reservations:detail' reservation.pk %}">Open</a></td>
+              <td>{{ reservation.total_price|toman }}</td>
+              <td class="row-actions"><a class="btn btn-sm" href="{% url 'reservations:detail' reservation.pk %}">مشاهده</a></td>
             </tr>
           {% empty %}
-            <tr><td colspan="7" class="empty">No reservations match these filters.</td></tr>
+            <tr><td colspan="7" class="empty">رزروی با این فیلترها پیدا نشد.</td></tr>
           {% endfor %}
         </tbody>
       </table>

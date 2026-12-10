@@ -2,39 +2,35 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Q
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import role_required
+from accounts.persian import format_toman, jalali_format, parse_date
 from accounts.roles import ADMIN, RECEPTION
 
 from . import services
+from .services import calculate_total, find_conflicts
+from rooms.models import Room
+
 from .forms import ReservationFilterForm, ReservationForm
 from .models import Reservation
 
 ROLES = (ADMIN, RECEPTION)
 
-# URL action name -> (service function, past-tense text for the success message)
+# URL action name -> (service function, success message)
 ACTIONS = {
-    "confirm": (services.confirm_reservation, "confirmed"),
-    "check-in": (services.check_in_reservation, "checked in"),
-    "check-out": (services.check_out_reservation, "checked out"),
-    "cancel": (services.cancel_reservation, "cancelled"),
+    "confirm": (services.confirm_reservation, "رزرو تأیید شد."),
+    "check-in": (services.check_in_reservation, "ورود مهمان ثبت شد."),
+    "check-out": (services.check_out_reservation, "خروج مهمان ثبت شد."),
+    "cancel": (services.cancel_reservation, "رزرو لغو شد."),
 }
 
 
 def _reservation_queryset():
     return Reservation.objects.select_related("guest", "room", "room__room_type")
-
-
-def _room_data(form):
-    """Price and capacity per room, used by the form's live price estimate."""
-    return {
-        str(room.pk): {"price": str(room.price_per_night), "capacity": room.capacity}
-        for room in form.fields["room"].queryset
-    }
 
 
 @role_required(*ROLES)
@@ -81,11 +77,11 @@ def reservation_create(request):
         except ValidationError as error:
             form.add_error(None, error)
         else:
-            messages.success(request, "Reservation created.")
+            messages.success(request, "رزرو ثبت شد.")
             return redirect("reservations:detail", pk=reservation.pk)
     return render(request, "reservations/form.html", {
-        "form": form, "title": "New reservation", "cancel_href": reverse("reservations:list"),
-        "submit_label": "Create reservation", "room_data": _room_data(form),
+        "form": form, "title": "رزرو جدید", "cancel_href": reverse("reservations:list"),
+        "submit_label": "ثبت رزرو",
     })
 
 
@@ -93,7 +89,7 @@ def reservation_create(request):
 def reservation_edit(request, pk):
     reservation = get_object_or_404(_reservation_queryset(), pk=pk)
     if not reservation.is_editable:
-        messages.error(request, "Only pending or confirmed reservations can be edited.")
+        messages.error(request, "فقط رزروهای در انتظار تأیید یا تأییدشده قابل ویرایش هستند.")
         return redirect("reservations:detail", pk=reservation.pk)
 
     form = ReservationForm(request.POST or None, instance=reservation, user=request.user)
@@ -104,11 +100,11 @@ def reservation_edit(request, pk):
         except ValidationError as error:
             form.add_error(None, error)
         else:
-            messages.success(request, "Reservation updated.")
+            messages.success(request, "رزرو به‌روز شد.")
             return redirect("reservations:detail", pk=reservation.pk)
     return render(request, "reservations/form.html", {
-        "form": form, "title": "Edit reservation", "cancel_href": reverse("reservations:detail", args=[pk]),
-        "submit_label": "Save changes", "room_data": _room_data(form),
+        "form": form, "title": "ویرایش رزرو", "cancel_href": reverse("reservations:detail", args=[pk]),
+        "submit_label": "ذخیره تغییرات",
     })
 
 
@@ -117,14 +113,14 @@ def reservation_edit(request, pk):
 def reservation_action(request, pk, action):
     if action not in ACTIONS:
         raise Http404
-    handler, past_tense = ACTIONS[action]
+    handler, success_message = ACTIONS[action]
     reservation = get_object_or_404(_reservation_queryset(), pk=pk)
     try:
         handler(reservation, request.user)
     except ValidationError as error:
         messages.error(request, error.messages[0])
     else:
-        messages.success(request, f"Reservation {past_tense}.")
+        messages.success(request, success_message)
     return redirect("reservations:detail", pk=reservation.pk)
 
 
@@ -134,14 +130,51 @@ def reservation_delete(request, pk):
     # Reservations that were part of a real stay are kept as history.
     deletable = reservation.status in (Reservation.Status.PENDING, Reservation.Status.CANCELLED)
     if not deletable:
-        messages.error(request, "Only pending or cancelled reservations can be deleted.")
+        messages.error(request, "فقط رزروهای در انتظار تأیید یا لغوشده قابل حذف هستند.")
         return redirect("reservations:detail", pk=reservation.pk)
     if request.method == "POST":
         reservation.delete()
-        messages.success(request, "Reservation deleted.")
+        messages.success(request, "رزرو حذف شد.")
         return redirect("reservations:list")
     return render(request, "confirm_delete.html", {
-        "title": "Delete this reservation?",
-        "message": f"{reservation.guest} · room {reservation.room.number} · {reservation.check_in:%d %b %Y}. This cannot be undone.",
+        "title": "حذف این رزرو؟",
+        "message": f"{reservation.guest} · اتاق {reservation.room.number} · {jalali_format(reservation.check_in)}. این کار قابل بازگشت نیست.",
         "cancel_href": reverse("reservations:detail", args=[pk]),
+    })
+
+
+@role_required(*ROLES)
+def reservation_quote(request):
+    """
+    Live price and availability for the reservation form.
+
+    The form asks this endpoint while the person types, so the preview always follows the
+    same server rules (Jalali parsing, availability, price) as the final save.
+    """
+    try:
+        room = Room.objects.select_related("room_type").get(pk=request.GET.get("room"))
+        check_in = parse_date(request.GET.get("check_in", ""))
+        check_out = parse_date(request.GET.get("check_out", ""))
+    except (Room.DoesNotExist, ValueError, TypeError):
+        return JsonResponse({"ready": False})
+    if check_out <= check_in:
+        return JsonResponse({"ready": True, "error": "تاریخ خروج باید بعد از تاریخ ورود باشد."})
+
+    exclude = request.GET.get("exclude")
+    conflict = find_conflicts(room, check_in, check_out, exclude_pk=int(exclude) if exclude and exclude.isdigit() else None).first()
+    guests = request.GET.get("guests", "")
+    warnings = []
+    if conflict:
+        warnings.append(
+            f"اتاق {room.number} از {jalali_format(conflict.check_in, 'j F')} تا {jalali_format(conflict.check_out, 'j F')} رزرو شده است."
+        )
+    if guests.isdigit() and int(guests) > room.capacity:
+        warnings.append(f"ظرفیت این اتاق حداکثر {room.capacity} نفر است.")
+    nights = (check_out - check_in).days
+    return JsonResponse({
+        "ready": True,
+        "nights": nights,
+        "price_per_night": format_toman(room.price_per_night),
+        "total": format_toman(calculate_total(room, check_in, check_out)),
+        "warnings": warnings,
     })

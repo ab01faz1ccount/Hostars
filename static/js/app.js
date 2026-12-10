@@ -2,6 +2,11 @@
 document.addEventListener("DOMContentLoaded", () => {
   if (window.lucide) window.lucide.createIcons();
 
+  // Jalali date picker for every input marked with data-jdp (see accounts/fields.py).
+  if (window.jalaliDatepicker) {
+    window.jalaliDatepicker.startWatch({ persianDigits: true, zIndex: 100 });
+  }
+
   const sidebar = document.getElementById("sidebar");
   const backdrop = document.getElementById("sidebar-backdrop");
   const toggle = document.getElementById("menu-toggle");

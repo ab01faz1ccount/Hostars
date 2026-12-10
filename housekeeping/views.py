@@ -60,14 +60,14 @@ def board(request):
 def mark_cleaned(request, pk):
     room = get_object_or_404(Room, pk=pk)
     if room.status != Room.Status.CLEANING:
-        messages.error(request, f"Room {room.number} is not waiting to be cleaned.")
+        messages.error(request, f"اتاق {room.number} در انتظار نظافت نیست.")
     else:
         try:
             set_room_status(room, Room.Status.READY, request.user, "Cleaned")
         except ValidationError as error:
             messages.error(request, error.messages[0])
         else:
-            messages.success(request, f"Room {room.number} is clean and ready.")
+            messages.success(request, f"اتاق {room.number} تمیز و آماده شد.")
     return redirect("housekeeping:board")
 
 
@@ -77,12 +77,12 @@ def change_status(request, pk):
     room = get_object_or_404(Room, pk=pk)
     form = RoomStatusForm(request.POST)
     if not form.is_valid():
-        messages.error(request, "Choose a valid status.")
+        messages.error(request, "یک وضعیت معتبر انتخاب کنید.")
     else:
         try:
             set_room_status(room, form.cleaned_data["status"], request.user, form.cleaned_data["note"])
         except ValidationError as error:
             messages.error(request, error.messages[0])
         else:
-            messages.success(request, f"Room {room.number} is now {room.get_status_display()}.")
+            messages.success(request, f"وضعیت اتاق {room.number} به «{room.get_status_display()}» تغییر کرد.")
     return redirect("housekeeping:board")

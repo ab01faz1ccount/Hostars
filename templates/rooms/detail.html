@@ -1,17 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Room {{ room.number }} · StayFlow{% endblock %}
+{% load persian %}
+{% block title %}اتاق {{ room.number }} · HosTars{% endblock %}
 {% block content %}
   <div class="page-head">
     <div>
-      <a class="back-link" href="{% url 'rooms:overview' %}"><i data-lucide="arrow-left"></i>All rooms</a>
-      <h1>Room {{ room.number }}</h1>
-      <p class="muted">Floor {{ room.floor }} · {{ room.room_type.name }}</p>
+      <a class="back-link" href="{% url 'rooms:overview' %}"><i data-lucide="arrow-right"></i>همه اتاق‌ها</a>
+      <h1>اتاق {{ room.number }}</h1>
+      <p class="muted">طبقه {{ room.floor }} · {{ room.room_type.name }}</p>
     </div>
     <div class="head-actions">
-      <a class="btn" href="{% url 'reservations:create' %}?room={{ room.pk }}"><i data-lucide="calendar-plus"></i>New reservation</a>
+      <a class="btn" href="{% url 'reservations:create' %}?room={{ room.pk }}"><i data-lucide="calendar-plus"></i>رزرو جدید</a>
     {% if is_admin %}
-        <a class="btn" href="{% url 'rooms:edit' room.pk %}"><i data-lucide="pencil"></i>Edit</a>
-        <a class="btn btn-danger-ghost" href="{% url 'rooms:delete' room.pk %}"><i data-lucide="trash-2"></i>Delete</a>
+        <a class="btn" href="{% url 'rooms:edit' room.pk %}"><i data-lucide="pencil"></i>ویرایش</a>
+        <a class="btn btn-danger-ghost" href="{% url 'rooms:delete' room.pk %}"><i data-lucide="trash-2"></i>حذف</a>
     {% endif %}
     </div>
   </div>
@@ -20,48 +21,48 @@
     <div class="stack">
       <div class="card photo-card">
         {% if room.room_type.image %}
-          <img src="{{ room.room_type.image.url }}" alt="{{ room.room_type.name }} room">
+          <img src="{{ room.room_type.image.url }}" alt="اتاق نوع {{ room.room_type.name }}">
         {% else %}
-          <div class="photo-placeholder"><i data-lucide="bed-double"></i><span>No photo for this room type</span></div>
+          <div class="photo-placeholder"><i data-lucide="bed-double"></i><span>برای این نوع اتاق تصویری ثبت نشده است</span></div>
         {% endif %}
       </div>
 
       <div class="card">
-        <h2>Current stay</h2>
+        <h2>اقامت فعلی</h2>
         {% if room.current_reservation %}
           <dl class="meta">
-            <div><dt>Guest</dt><dd><a href="{% url 'reservations:detail' room.current_reservation.pk %}">{{ room.current_reservation.guest.full_name }}</a></dd></div>
-            <div><dt>Stay</dt><dd>{{ room.current_reservation.check_in|date:"j M Y" }} to {{ room.current_reservation.check_out|date:"j M Y" }}</dd></div>
-            <div><dt>Guests</dt><dd>{{ room.current_reservation.guests_count }}</dd></div>
+            <div><dt>مهمان</dt><dd><a href="{% url 'reservations:detail' room.current_reservation.pk %}">{{ room.current_reservation.guest.full_name }}</a></dd></div>
+            <div><dt>اقامت</dt><dd>{{ room.current_reservation.check_in|jdate:"j F Y" }} تا {{ room.current_reservation.check_out|jdate:"j F Y" }}</dd></div>
+            <div><dt>تعداد مهمان</dt><dd>{{ room.current_reservation.guests_count }}</dd></div>
           </dl>
         {% else %}
-          <p class="muted">No guest is checked in.</p>
+          <p class="muted">مهمانی در این اتاق مقیم نیست.</p>
         {% endif %}
       </div>
 
       <div class="card">
-        <h2>Upcoming reservations</h2>
+        <h2>رزروهای آینده</h2>
         {% for reservation in upcoming_reservations %}
           <div class="list-row">
-            <div><a href="{% url 'reservations:detail' reservation.pk %}"><strong>{{ reservation.guest.full_name }}</strong></a><div class="muted">{{ reservation.check_in|date:"j M" }} to {{ reservation.check_out|date:"j M Y" }}</div></div>
+            <div><a href="{% url 'reservations:detail' reservation.pk %}"><strong>{{ reservation.guest.full_name }}</strong></a><div class="muted">{{ reservation.check_in|jdate:"j F" }} تا {{ reservation.check_out|jdate:"j F Y" }}</div></div>
             <span class="badge">{{ reservation.get_status_display }}</span>
           </div>
         {% empty %}
-          <p class="muted">Nothing scheduled.</p>
+          <p class="muted">رزرو برنامه‌ریزی‌شده‌ای وجود ندارد.</p>
         {% endfor %}
       </div>
     </div>
 
     <div class="stack">
       <div class="card">
-        <h2>Status</h2>
+        <h2>وضعیت</h2>
         <span class="badge status-{{ room.display_status }}"><i class="dot"></i>{{ room.display_label }}</span>
-        <p class="muted small">Operational status changed {{ room.status_updated_at|timesince }} ago.</p>
+        <p class="muted small">وضعیت عملیاتی {{ room.status_updated_at|timesince }} پیش تغییر کرده است.</p>
         {% if is_admin %}
           <form method="post" action="{% url 'rooms:set_status' room.pk %}" class="form compact">
             {% csrf_token %}
             <div class="field">
-              <label for="status">Change operational status</label>
+              <label for="status">تغییر وضعیت عملیاتی</label>
               <select name="status" id="status">
                 {% for value, label in status_form.fields.status.choices %}
                   <option value="{{ value }}" {% if value == room.status %}selected{% endif %}>{{ label }}</option>
@@ -69,33 +70,33 @@
               </select>
             </div>
             <div class="field">
-              <label for="note">Note (optional)</label>
+              <label for="note">یادداشت (اختیاری)</label>
               <input type="text" name="note" id="note" maxlength="200">
             </div>
-            <button type="submit" class="btn">Update status</button>
+            <button type="submit" class="btn">به‌روزرسانی وضعیت</button>
           </form>
         {% endif %}
       </div>
 
       <div class="card">
-        <h2>Details</h2>
+        <h2>جزئیات</h2>
         <dl class="meta">
-          <div><dt>Capacity</dt><dd>{{ room.capacity }} guest{{ room.capacity|pluralize }}</dd></div>
-          <div><dt>Price per night</dt><dd>{{ room.price_per_night }}{% if room.price_override %} <span class="muted">(custom)</span>{% endif %}</dd></div>
-          {% if room.notes %}<div><dt>Notes</dt><dd>{{ room.notes|linebreaksbr }}</dd></div>{% endif %}
+          <div><dt>ظرفیت</dt><dd>{{ room.capacity }} نفر</dd></div>
+          <div><dt>قیمت هر شب</dt><dd>{{ room.price_per_night|toman }}{% if room.price_override %} <span class="muted">(اختصاصی)</span>{% endif %}</dd></div>
+          {% if room.notes %}<div><dt>یادداشت</dt><dd>{{ room.notes|linebreaksbr }}</dd></div>{% endif %}
         </dl>
       </div>
 
       <div class="card">
-        <h2>Status history</h2>
+        <h2>تاریخچه وضعیت</h2>
         {% for log in status_logs %}
           <div class="list-row">
-            <div>{{ log.get_old_status_display }} → {{ log.get_new_status_display }}
+            <div>{{ log.get_old_status_display }} ← {{ log.get_new_status_display }}
               {% if log.note %}<div class="muted small">{{ log.note }}</div>{% endif %}</div>
-            <span class="muted small">{{ log.changed_at|date:"j M, H:i" }}{% if log.changed_by %} · {{ log.changed_by.get_username }}{% endif %}</span>
+            <span class="muted small">{{ log.changed_at|jdate:"j F، H:i" }}{% if log.changed_by %} · {{ log.changed_by.get_username }}{% endif %}</span>
           </div>
         {% empty %}
-          <p class="muted">No changes recorded yet.</p>
+          <p class="muted">هنوز تغییری ثبت نشده است.</p>
         {% endfor %}
       </div>
     </div>

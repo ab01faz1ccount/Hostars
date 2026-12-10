@@ -13,5 +13,5 @@ class GuestForm(forms.ModelForm):
         cleaned = super().clean()
         # Staff need a way to reach the guest about their stay.
         if not cleaned.get("email") and not cleaned.get("phone"):
-            raise forms.ValidationError("Enter at least an email address or a phone number.")
+            raise forms.ValidationError("حداقل یک ایمیل یا شماره تلفن وارد کنید.")
         return cleaned

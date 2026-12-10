@@ -1,5 +1,5 @@
 import random
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from decimal import Decimal
 
 from django.conf import settings
@@ -14,34 +14,35 @@ from reservations.models import Reservation
 from reservations.services import calculate_total, find_conflicts
 from rooms.models import Room, RoomType
 
+# Prices are in Toman per night.
 ROOM_TYPES = [
-    ("Single", "Compact room for one traveller.", "70.00", 1),
-    ("Double", "Queen bed, desk and city view.", "110.00", 2),
-    ("Twin", "Two single beds.", "105.00", 2),
-    ("Family", "Two connected sleeping areas.", "170.00", 4),
-    ("Suite", "Separate lounge and king bed.", "260.00", 3),
+    ("تک‌نفره", "اتاق جمع‌وجور برای یک مسافر.", "1200000", 1),
+    ("دو نفره", "تخت دونفره، میز کار و منظره شهر.", "1900000", 2),
+    ("توئین", "دو تخت جداگانه.", "1800000", 2),
+    ("خانوادگی", "دو بخش خواب به‌هم‌پیوسته.", "2900000", 4),
+    ("سوئیت", "نشیمن جداگانه و تخت کینگ.", "4500000", 3),
 ]
 VENUES = [
-    ("Grand Ballroom", Venue.VenueType.WEDDING_HALL, 300),
-    ("Harbor Hall", Venue.VenueType.EVENT_HALL, 120),
-    ("Atlas Conference Room", Venue.VenueType.CONFERENCE, 60),
-    ("Meeting Room A", Venue.VenueType.MEETING, 12),
-    ("Meeting Room B", Venue.VenueType.MEETING, 12),
+    ("تالار بزرگ ارغوان", Venue.VenueType.WEDDING_HALL, 300),
+    ("سالن همایش دریا", Venue.VenueType.EVENT_HALL, 120),
+    ("سالن کنفرانس البرز", Venue.VenueType.CONFERENCE, 60),
+    ("اتاق جلسه الف", Venue.VenueType.MEETING, 12),
+    ("اتاق جلسه ب", Venue.VenueType.MEETING, 12),
 ]
 EVENT_TITLES = [
-    ("Rahimi-Okafor Wedding", "Mina Rahimi", 180), ("Quarterly Sales Review", "Acme Corp", 40),
-    ("Product Launch", "Nova Labs", 90), ("Board Meeting", "Meridian Group", 10),
-    ("Charity Gala", "Hope Foundation", 110), ("Team Offsite", "Brightpath", 25),
-    ("Training Workshop", "Skillbridge", 30), ("Press Briefing", "City Tourism Board", 45),
+    ("جشن عروسی رحیمی", "مینا رحیمی", 180), ("جلسه بررسی فروش فصلی", "شرکت آرین‌تجارت", 40),
+    ("رونمایی محصول جدید", "آزمایشگاه نوین", 90), ("جلسه هیئت مدیره", "گروه صنعتی مهر", 10),
+    ("شب خیریه مهرگان", "بنیاد نیکوکاری امید", 110), ("همایش تیم فروش", "راهکار پویا", 25),
+    ("کارگاه آموزشی مدیریت", "آکادمی دانش‌پژوهان", 30), ("نشست خبری گردشگری", "اداره کل میراث فرهنگی", 45),
 ]
 GUESTS = [
-    ("Mina", "Rahimi"), ("Daniel", "Okafor"), ("Sofia", "Lindgren"), ("Arjun", "Mehta"),
-    ("Clara", "Weiss"), ("Yusuf", "Demir"), ("Hana", "Sato"), ("Lucas", "Moreau"),
+    ("مینا", "رحیمی"), ("دانیال", "کریمی"), ("سارا", "لطفی"), ("امیرحسین", "مرادی"),
+    ("نگار", "ملکی"), ("یوسف", "رضایی"), ("هانیه", "صالحی"), ("بهرام", "محمدی"),
 ]
 
 
 class Command(BaseCommand):
-    help = "Create sample hotel data for local demos. Safe to run more than once."
+    help = "Create Persian sample hotel data for local demos. Safe to run more than once."
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -55,9 +56,9 @@ class Command(BaseCommand):
                 name=name, defaults={"description": description, "base_price": Decimal(price), "capacity": capacity}
             )
 
-        layout = {1: ["Single", "Single", "Double", "Double", "Twin", "Twin", "Family", "Double"],
-                  2: ["Double", "Double", "Twin", "Twin", "Family", "Family", "Suite", "Double"],
-                  3: ["Suite", "Suite", "Double", "Twin", "Family", "Suite"]}
+        layout = {1: ["تک‌نفره", "تک‌نفره", "دو نفره", "دو نفره", "توئین", "توئین", "خانوادگی", "دو نفره"],
+                  2: ["دو نفره", "دو نفره", "توئین", "توئین", "خانوادگی", "خانوادگی", "سوئیت", "دو نفره"],
+                  3: ["سوئیت", "سوئیت", "دو نفره", "توئین", "خانوادگی", "سوئیت"]}
         rooms = []
         for floor, type_names in layout.items():
             for index, type_name in enumerate(type_names, start=1):
@@ -71,12 +72,14 @@ class Command(BaseCommand):
                                ("303", Room.Status.MAINTENANCE), ("306", Room.Status.OUT_OF_SERVICE)]:
             Room.objects.filter(number=number).update(status=status, status_updated_at=timezone.now())
 
+        emails = ["mina.rahimi", "danial.karimi", "sara.lotfi", "amirhossein.moradi",
+                  "negar.maleki", "yousef.rezaei", "haniyeh.salehi", "bahram.mohammadi"]
         guests = [
             Guest.objects.get_or_create(
-                first_name=f, last_name=l,
-                defaults={"email": f"{f.lower()}.{l.lower()}@example.com", "phone": f"+1 555 01{index:02d}"},
+                first_name=first, last_name=last,
+                defaults={"email": f"{emails[index]}@example.com", "phone": f"0912 {1000000 + index * 111111}"},
             )[0]
-            for index, (f, l) in enumerate(GUESTS)
+            for index, (first, last) in enumerate(GUESTS)
         ]
 
         if not Reservation.objects.exists():
@@ -89,9 +92,16 @@ class Command(BaseCommand):
                 # Cancelled stays never block a room, so they skip the overlap check.
                 if booking_status != status.CANCELLED and find_conflicts(room, check_in, check_out).exists():
                     return
+                # Guests who are in the house or already left get realistic real arrival/departure times.
+                arrived = departed = None
+                if booking_status in (status.CHECKED_IN, status.CHECKED_OUT):
+                    arrived = timezone.make_aware(datetime.combine(check_in, time(14, 0)))
+                if booking_status == status.CHECKED_OUT:
+                    departed = timezone.make_aware(datetime.combine(check_out, time(11, 0)))
                 Reservation.objects.create(
                     guest=guest, room=room, check_in=check_in, check_out=check_out, guests_count=count,
                     status=booking_status, total_price=calculate_total(room, check_in, check_out),
+                    checked_in_at=arrived, checked_out_at=departed,
                 )
 
             # Read statuses from the database: the objects in `rooms` were not refreshed after the update above.
@@ -126,7 +136,7 @@ class Command(BaseCommand):
                     event_status = rng.choice([Event.Status.CONFIRMED, Event.Status.CONFIRMED, Event.Status.PLANNED])
                 Event.objects.create(
                     title=title, venue=venue, start_datetime=start, end_datetime=end,
-                    organizer_name=organizer, organizer_email=f"contact@{organizer.split()[0].lower()}.example",
+                    organizer_name=organizer, organizer_email=f"info{index + 1}@example.com", organizer_phone=f"021 {2000000 + index * 12345}",
                     expected_attendees=min(attendees, venue.capacity), status=event_status,
                 )
         self.stdout.write(self.style.SUCCESS("Demo data ready."))

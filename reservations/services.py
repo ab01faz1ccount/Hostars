@@ -9,6 +9,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from housekeeping.services import set_room_status
+from accounts.persian import jalali_format
 from rooms.models import Room
 
 from .models import Reservation
@@ -54,10 +55,9 @@ def save_reservation(reservation, user=None):
     ).first()
     if conflict:
         raise ValidationError(
-            f"Room {reservation.room.number} is already booked from "
-            f"{conflict.check_in:%d %b} to {conflict.check_out:%d %b}."
+            f"اتاق {reservation.room.number} از {jalali_format(conflict.check_in, 'j F')} "
+            f"تا {jalali_format(conflict.check_out, 'j F')} رزرو شده است."
         )
-
     # The total is always calculated on the server; any submitted value is ignored.
     reservation.total_price = calculate_total(reservation.room, reservation.check_in, reservation.check_out)
     if reservation.pk is None and user is not None:
@@ -66,15 +66,15 @@ def save_reservation(reservation, user=None):
     return reservation
 
 
-def _require_status(reservation, allowed, verb):
+def _require_status(reservation, allowed):
     if reservation.status not in allowed:
-        names = " or ".join(Status(s).label for s in allowed)
-        raise ValidationError(f"Only {names} reservations can be {verb}.")
+        names = " یا ".join(f"«{Status(status).label}»" for status in allowed)
+        raise ValidationError(f"این عملیات فقط برای رزروهای {names} ممکن است.")
 
 
 @transaction.atomic
 def confirm_reservation(reservation, user=None):
-    _require_status(reservation, [Status.PENDING], "confirmed")
+    _require_status(reservation, [Status.PENDING])
     reservation.status = Status.CONFIRMED
     reservation.save(update_fields=["status", "updated_at"])
     return reservation
@@ -82,35 +82,37 @@ def confirm_reservation(reservation, user=None):
 
 @transaction.atomic
 def check_in_reservation(reservation, user=None):
-    _require_status(reservation, [Status.CONFIRMED], "checked in")
+    _require_status(reservation, [Status.CONFIRMED])
     today = timezone.localdate()
     if not reservation.check_in <= today < reservation.check_out:
-        raise ValidationError("Check-in is only possible from the arrival date until the day before departure.")
+        raise ValidationError("ثبت ورود فقط از روز ورود تا یک روز قبل از خروج ممکن است.")
 
     room = reservation.room
     if room.status != Room.Status.READY:
-        raise ValidationError(f"Room {room.number} is not ready ({room.get_status_display()}).")
+        raise ValidationError(f"اتاق {room.number} آماده نیست ({room.get_status_display()}).")
     if Reservation.objects.filter(room=room, status=Status.CHECKED_IN).exclude(pk=reservation.pk).exists():
-        raise ValidationError(f"Another guest is still checked in to room {room.number}.")
+        raise ValidationError(f"مهمان دیگری هنوز در اتاق {room.number} مقیم است.")
 
     reservation.status = Status.CHECKED_IN
-    reservation.save(update_fields=["status", "updated_at"])
+    reservation.checked_in_at = timezone.now()
+    reservation.save(update_fields=["status", "checked_in_at", "updated_at"])
     return reservation
 
 
 @transaction.atomic
 def check_out_reservation(reservation, user=None):
-    _require_status(reservation, [Status.CHECKED_IN], "checked out")
+    _require_status(reservation, [Status.CHECKED_IN])
     reservation.status = Status.CHECKED_OUT
-    reservation.save(update_fields=["status", "updated_at"])
+    reservation.checked_out_at = timezone.now()
+    reservation.save(update_fields=["status", "checked_out_at", "updated_at"])
     # Saved first: set_room_status refuses to touch a room that still has a checked-in guest.
-    set_room_status(reservation.room, Room.Status.CLEANING, user, f"Checked out {reservation.guest}")
+    set_room_status(reservation.room, Room.Status.CLEANING, user, f"خروج {reservation.guest}")
     return reservation
 
 
 @transaction.atomic
 def cancel_reservation(reservation, user=None):
-    _require_status(reservation, [Status.PENDING, Status.CONFIRMED], "cancelled")
+    _require_status(reservation, [Status.PENDING, Status.CONFIRMED])
     reservation.status = Status.CANCELLED
     reservation.save(update_fields=["status", "updated_at"])
     return reservation

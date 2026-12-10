@@ -3,7 +3,6 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from .forms import LoginForm
@@ -38,5 +37,5 @@ def login_view(request):
 @require_POST
 def logout_view(request):
     logout(request)
-    messages.info(request, _("You have been signed out."))
+    messages.info(request, "از حساب کاربری خود خارج شدید.")
     return redirect(settings.LOGOUT_REDIRECT_URL)

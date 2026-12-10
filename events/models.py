@@ -7,19 +7,21 @@ from django.db.models import F, Q
 
 class Venue(models.Model):
     class VenueType(models.TextChoices):
-        CONFERENCE = "conference", "Conference Room"
-        MEETING = "meeting", "Meeting Room"
-        EVENT_HALL = "event_hall", "Event Hall"
-        WEDDING_HALL = "wedding_hall", "Wedding Hall"
+        CONFERENCE = "conference", "سالن کنفرانس"
+        MEETING = "meeting", "اتاق جلسه"
+        EVENT_HALL = "event_hall", "سالن همایش"
+        WEDDING_HALL = "wedding_hall", "تالار عروسی"
 
-    name = models.CharField(max_length=100, unique=True)
-    venue_type = models.CharField(max_length=20, choices=VenueType.choices)
-    capacity = models.PositiveIntegerField(validators=[MinValueValidator(1)])
-    description = models.TextField(blank=True)
-    is_active = models.BooleanField(default=True)
+    name = models.CharField("نام سالن", max_length=100, unique=True)
+    venue_type = models.CharField("نوع سالن", max_length=20, choices=VenueType.choices)
+    capacity = models.PositiveIntegerField("ظرفیت (نفر)", validators=[MinValueValidator(1)])
+    description = models.TextField("توضیحات", blank=True)
+    is_active = models.BooleanField("فعال", default=True)
 
     class Meta:
         ordering = ["name"]
+        verbose_name = "سالن"
+        verbose_name_plural = "سالن‌ها"
 
     def __str__(self):
         return self.name
@@ -27,10 +29,10 @@ class Venue(models.Model):
 
 class Event(models.Model):
     class Status(models.TextChoices):
-        PLANNED = "planned", "Planned"
-        CONFIRMED = "confirmed", "Confirmed"
-        COMPLETED = "completed", "Completed"
-        CANCELLED = "cancelled", "Cancelled"
+        PLANNED = "planned", "برنامه‌ریزی‌شده"
+        CONFIRMED = "confirmed", "تأییدشده"
+        COMPLETED = "completed", "برگزارشده"
+        CANCELLED = "cancelled", "لغوشده"
 
     # Cancelled events do not block a venue.
     BLOCKING_STATUSES = (Status.PLANNED, Status.CONFIRMED, Status.COMPLETED)
@@ -38,38 +40,44 @@ class Event(models.Model):
     # Events can be edited until they are completed or cancelled.
     EDITABLE_STATUSES = (Status.PLANNED, Status.CONFIRMED)
 
-    title = models.CharField(max_length=150)
+    title = models.CharField("عنوان", max_length=150)
     venue = models.ForeignKey(
         Venue,
         on_delete=models.PROTECT,
         related_name="events",
+        verbose_name="سالن",
     )
-    start_datetime = models.DateTimeField()
-    end_datetime = models.DateTimeField()
-    organizer_name = models.CharField(max_length=100)
-    organizer_email = models.EmailField(blank=True)
-    organizer_phone = models.CharField(max_length=30, blank=True)
+    start_datetime = models.DateTimeField("شروع")
+    end_datetime = models.DateTimeField("پایان")
+    organizer_name = models.CharField("نام برگزارکننده", max_length=100)
+    organizer_email = models.EmailField("ایمیل برگزارکننده", blank=True)
+    organizer_phone = models.CharField("تلفن برگزارکننده", max_length=30, blank=True)
     expected_attendees = models.PositiveIntegerField(
+        "تعداد شرکت‌کنندگان",
         default=1,
         validators=[MinValueValidator(1)],
     )
     status = models.CharField(
+        "وضعیت",
         max_length=20,
         choices=Status.choices,
         default=Status.PLANNED,
     )
-    notes = models.TextField(blank=True)
+    notes = models.TextField("یادداشت", blank=True)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name="created_events",
+        verbose_name="ثبت‌کننده",
     )
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField("تاریخ ثبت", auto_now_add=True)
 
     class Meta:
         ordering = ["start_datetime"]
+        verbose_name = "رویداد"
+        verbose_name_plural = "رویدادها"
         constraints = [
             models.CheckConstraint(
                 condition=Q(end_datetime__gt=F("start_datetime")),
@@ -89,10 +97,10 @@ class Event(models.Model):
         """Overlap detection lives in events/services.py."""
         errors = {}
         if self.start_datetime and self.end_datetime and self.end_datetime <= self.start_datetime:
-            errors["end_datetime"] = "The event must end after it starts."
+            errors["end_datetime"] = "پایان رویداد باید بعد از شروع آن باشد."
         if self.venue_id and self.expected_attendees and self.expected_attendees > self.venue.capacity:
             errors["expected_attendees"] = (
-                f"This venue holds at most {self.venue.capacity} people."
+                f"ظرفیت این سالن حداکثر {self.venue.capacity} نفر است."
             )
         if errors:
             raise ValidationError(errors)

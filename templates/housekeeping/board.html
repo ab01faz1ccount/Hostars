@@ -1,106 +1,107 @@
 {% extends "base.html" %}
-{% block title %}Housekeeping · StayFlow{% endblock %}
+{% load persian %}
+{% block title %}خانه‌داری · HosTars{% endblock %}
 {% block content %}
   <div class="page-head">
-    <div><h1>Housekeeping</h1><p class="muted">Rooms to clean, rooms out of use and every recent status change.</p></div>
+    <div><h1>خانه‌داری</h1><p class="muted">اتاق‌های نیازمند نظافت، اتاق‌های خارج از استفاده و همه تغییرهای اخیر وضعیت.</p></div>
   </div>
 
   <div class="stats stats-4">
-    <div class="card stat"><span class="stat-value tone-cleaning">{{ counts.cleaning }}</span><span class="muted">Need cleaning</span></div>
-    <div class="card stat"><span class="stat-value tone-blocked">{{ counts.blocked }}</span><span class="muted">Out of use</span></div>
-    <div class="card stat"><span class="stat-value tone-available">{{ counts.available }}</span><span class="muted">Ready</span></div>
-    <div class="card stat"><span class="stat-value tone-occupied">{{ counts.occupied }}</span><span class="muted">Occupied</span></div>
+    <div class="card stat"><span class="stat-value tone-cleaning">{{ counts.cleaning }}</span><span class="muted">نیازمند نظافت</span></div>
+    <div class="card stat"><span class="stat-value tone-blocked">{{ counts.blocked }}</span><span class="muted">خارج از استفاده</span></div>
+    <div class="card stat"><span class="stat-value tone-available">{{ counts.available }}</span><span class="muted">آماده</span></div>
+    <div class="card stat"><span class="stat-value tone-occupied">{{ counts.occupied }}</span><span class="muted">اشغال</span></div>
   </div>
 
   <div class="detail-grid">
     <div class="stack">
       <section class="card">
-        <h2>Needs cleaning</h2>
+        <h2>نیازمند نظافت</h2>
         {% for room in needs_cleaning %}
           <div class="task-row">
             <div class="task-room">
               <span class="task-number">{{ room.number }}</span>
-              <span class="muted small">Floor {{ room.floor }} · {{ room.room_type.name }}</span>
+              <span class="muted small">طبقه {{ room.floor }} · {{ room.room_type.name }}</span>
             </div>
             <div class="task-meta">
-              {% if room.arrives_today %}<span class="badge res-pending">Guest arriving today</span>{% endif %}
-              <span class="muted small">Waiting {{ room.status_updated_at|timesince }}</span>
+              {% if room.arrives_today %}<span class="badge res-pending">ورود مهمان امروز</span>{% endif %}
+              <span class="muted small">{{ room.status_updated_at|timesince }} در انتظار</span>
             </div>
             <form method="post" action="{% url 'housekeeping:mark_cleaned' room.pk %}">
               {% csrf_token %}
-              <button type="submit" class="btn btn-primary btn-sm">Mark as cleaned</button>
+              <button type="submit" class="btn btn-primary btn-sm">نظافت شد</button>
             </form>
           </div>
         {% empty %}
-          <p class="muted">Nothing to clean right now.</p>
+          <p class="muted">در حال حاضر اتاقی برای نظافت وجود ندارد.</p>
         {% endfor %}
       </section>
 
       <section class="card">
-        <h2>Maintenance and out of service</h2>
+        <h2>تعمیرات و خارج از سرویس</h2>
         {% for room in blocked %}
           <div class="task-row">
             <div class="task-room">
               <span class="task-number">{{ room.number }}</span>
-              <span class="muted small">Floor {{ room.floor }} · {{ room.room_type.name }}</span>
+              <span class="muted small">طبقه {{ room.floor }} · {{ room.room_type.name }}</span>
             </div>
             <div class="task-meta">
               <span class="badge status-{{ room.display_status }}"><i class="dot"></i>{{ room.display_label }}</span>
-              <span class="muted small">Since {{ room.status_updated_at|date:"j M" }}</span>
+              <span class="muted small">از {{ room.status_updated_at|jdate:"j F" }}</span>
             </div>
             <form method="post" action="{% url 'housekeeping:change_status' room.pk %}">
               {% csrf_token %}
               <input type="hidden" name="status" value="ready">
-              <input type="hidden" name="note" value="Back in service">
-              <button type="submit" class="btn btn-sm">Return to service</button>
+              <input type="hidden" name="note" value="بازگشت به سرویس">
+              <button type="submit" class="btn btn-sm">بازگرداندن به سرویس</button>
             </form>
           </div>
         {% empty %}
-          <p class="muted">All rooms are in use.</p>
+          <p class="muted">همه اتاق‌ها در حال استفاده‌اند.</p>
         {% endfor %}
       </section>
     </div>
 
     <section class="card">
-      <h2>Recent activity</h2>
+      <h2>فعالیت‌های اخیر</h2>
       {% for log in recent_logs %}
         <div class="list-row">
           <div>
-            <strong>Room {{ log.room.number }}</strong>
-            <div class="muted small">{{ log.get_old_status_display }} → {{ log.get_new_status_display }}{% if log.note %} · {{ log.note }}{% endif %}</div>
+            <strong>اتاق {{ log.room.number }}</strong>
+            <div class="muted small">{{ log.get_old_status_display }} ← {{ log.get_new_status_display }}{% if log.note %} · {{ log.note }}{% endif %}</div>
           </div>
-          <span class="muted small">{{ log.changed_at|date:"j M, H:i" }}{% if log.changed_by %}<br>{{ log.changed_by.get_username }}{% endif %}</span>
+          <span class="muted small">{{ log.changed_at|jdate:"j F، H:i" }}{% if log.changed_by %}<br>{{ log.changed_by.get_username }}{% endif %}</span>
         </div>
       {% empty %}
-        <p class="muted">No changes recorded yet.</p>
+        <p class="muted">هنوز تغییری ثبت نشده است.</p>
       {% endfor %}
     </section>
   </div>
 
   <section class="section-gap">
-    <h2>All rooms</h2>
+    <h2>همه اتاق‌ها</h2>
     <div class="card table-card">
       <div class="table-scroll">
         <table class="table table-stack">
-          <thead><tr><th>Room</th><th>Status</th><th>Last update</th><th>Change status</th></tr></thead>
+          <thead><tr><th>اتاق</th><th>وضعیت</th><th>آخرین تغییر</th><th>تغییر وضعیت</th></tr></thead>
           <tbody>
             {% for room in page_obj %}
               <tr>
-                <td><strong>{{ room.number }}</strong> <span class="muted">Floor {{ room.floor }} · {{ room.room_type.name }}</span></td>
+                <td><strong>{{ room.number }}</strong> <span class="muted">طبقه {{ room.floor }} · {{ room.room_type.name }}</span></td>
                 <td><span class="badge status-{{ room.display_status }}"><i class="dot"></i>{{ room.display_label }}</span></td>
-                <td class="muted">{{ room.status_updated_at|timesince }} ago</td>
+                <td class="muted">{{ room.status_updated_at|timesince }} پیش</td>
                 <td>
                   {% if room.display_status == 'occupied' %}
-                    <span class="muted small">Guest in room</span>
+                    <span class="muted small">مهمان در اتاق است</span>
                   {% else %}
                     <form method="post" action="{% url 'housekeeping:change_status' room.pk %}" class="inline-form">
                       {% csrf_token %}
-                      <select name="status" aria-label="New status for room {{ room.number }}">
+                      <select name="status" aria-label="وضعیت جدید اتاق {{ room.number }}">
                         {% for value, label in status_choices %}
                           <option value="{{ value }}" {% if value == room.status %}selected{% endif %}>{{ label }}</option>
                         {% endfor %}
                       </select>
-                      <button type="submit" class="btn btn-sm">Update</button>
+                      <button type="submit" class="btn btn-sm">اعمال</button>
                     </form>
                   {% endif %}
                 </td>

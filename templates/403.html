@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% load i18n %}
-{% block title %}{% trans "Access denied" %} · StayFlow{% endblock %}
+{% block title %}دسترسی ممنوع · HosTars{% endblock %}
 {% block content %}
-  <h1>{% trans "Access denied" %}</h1>
-  <p class="muted">{% trans "Your role does not allow you to open this page." %}</p>
-  <a class="btn" href="{% url 'dashboard:home' %}">{% trans "Back to dashboard" %}</a>
+  <div class="error-page">
+    <h1>۴۰۳</h1>
+    <p class="muted">نقش شما اجازه دیدن این صفحه را نمی‌دهد.</p>
+    <a class="btn btn-primary" href="{% url 'dashboard:home' %}">بازگشت به داشبورد</a>
+  </div>
 {% endblock %}

@@ -6,11 +6,11 @@ from .models import Room
 
 # Statuses shown to staff. "available" and "occupied" are derived, the rest map to Room.status.
 STATUS_LABELS = {
-    "available": "Available",
-    "occupied": "Occupied",
-    "cleaning": "Cleaning",
-    "maintenance": "Maintenance",
-    "out_of_service": "Out of Service",
+    "available": "خالی",
+    "occupied": "اشغال",
+    "cleaning": "در حال نظافت",
+    "maintenance": "تعمیرات",
+    "out_of_service": "خارج از سرویس",
 }
 
 

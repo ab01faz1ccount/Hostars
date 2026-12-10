@@ -2,16 +2,12 @@ from django import forms
 from django.db.models import Q
 from django.utils import timezone
 
+from accounts.fields import JalaliDateTimeField
+from accounts.persian import jalali_format
 from accounts.roles import ADMIN, user_has_role
 
 from .models import Event, Venue
 from .services import find_conflicts
-
-DATETIME_FORMAT = "%Y-%m-%dT%H:%M"
-
-
-def _datetime_input():
-    return forms.DateTimeInput(attrs={"type": "datetime-local"}, format=DATETIME_FORMAT)
 
 
 class VenueForm(forms.ModelForm):
@@ -22,8 +18,8 @@ class VenueForm(forms.ModelForm):
 
 
 class EventForm(forms.ModelForm):
-    start_datetime = forms.DateTimeField(widget=_datetime_input(), input_formats=[DATETIME_FORMAT], label="Starts")
-    end_datetime = forms.DateTimeField(widget=_datetime_input(), input_formats=[DATETIME_FORMAT], label="Ends")
+    start_datetime = JalaliDateTimeField(label="شروع")
+    end_datetime = JalaliDateTimeField(label="پایان")
 
     class Meta:
         model = Event
@@ -42,7 +38,7 @@ class EventForm(forms.ModelForm):
         if self.instance.pk:
             selectable |= Q(pk=self.instance.venue_id)
         self.fields["venue"].queryset = Venue.objects.filter(selectable)
-        self.fields["venue"].label_from_instance = lambda venue: f"{venue.name} · up to {venue.capacity} people"
+        self.fields["venue"].label_from_instance = lambda venue: f"{venue.name} · حداکثر {venue.capacity} نفر"
 
     def clean(self):
         cleaned = super().clean()
@@ -54,24 +50,24 @@ class EventForm(forms.ModelForm):
 
         start_changed = self.instance.pk is None or self.instance.start_datetime != start
         if start < timezone.now() and start_changed and not user_has_role(self.user, ADMIN):
-            self.add_error("start_datetime", "The event cannot start in the past. Ask an admin to back-date it.")
+            self.add_error("start_datetime", "زمان شروع نمی‌تواند در گذشته باشد. برای ثبت رویداد گذشته از مدیر کمک بگیرید.")
 
         if venue:
             conflict = find_conflicts(venue, start, end, exclude_pk=self.instance.pk).first()
             if conflict:
                 self.add_error(
                     "venue",
-                    f"{venue.name} is already booked for \"{conflict.title}\" "
-                    f"({timezone.localtime(conflict.start_datetime):%d %b %H:%M} to "
-                    f"{timezone.localtime(conflict.end_datetime):%d %b %H:%M}).",
+                    f"سالن {venue.name} برای «{conflict.title}» "
+                    f"({jalali_format(conflict.start_datetime, 'j F H:i')} تا {jalali_format(conflict.end_datetime, 'j F H:i')}) "
+                    "رزرو شده است.",
                 )
         return cleaned
 
 
 class EventFilterForm(forms.Form):
-    WHEN_CHOICES = [("upcoming", "Upcoming"), ("past", "Past"), ("all", "All")]
+    WHEN_CHOICES = [("upcoming", "پیش‌رو"), ("past", "گذشته"), ("all", "همه")]
 
-    q = forms.CharField(required=False, label="Search")
-    status = forms.ChoiceField(required=False, choices=[("", "All statuses")] + Event.Status.choices)
-    venue = forms.ModelChoiceField(required=False, queryset=Venue.objects.all(), empty_label="All venues")
-    when = forms.ChoiceField(required=False, choices=WHEN_CHOICES, initial="upcoming")
+    q = forms.CharField(required=False, label="جستجو")
+    status = forms.ChoiceField(required=False, label="وضعیت", choices=[("", "همه وضعیت‌ها")] + Event.Status.choices)
+    venue = forms.ModelChoiceField(required=False, label="سالن", queryset=Venue.objects.all(), empty_label="همه سالن‌ها")
+    when = forms.ChoiceField(required=False, label="نمایش", choices=WHEN_CHOICES, initial="upcoming")

@@ -1,57 +1,58 @@
 {% extends "base.html" %}
-{% block title %}Reservation · StayFlow{% endblock %}
+{% load persian %}
+{% block title %}رزرو · HosTars{% endblock %}
 {% block content %}
   <div class="page-head">
     <div>
-      <a class="back-link" href="{% url 'reservations:list' %}"><i data-lucide="arrow-left"></i>All reservations</a>
+      <a class="back-link" href="{% url 'reservations:list' %}"><i data-lucide="arrow-right"></i>همه رزروها</a>
       <h1>{{ reservation.guest.full_name }}</h1>
-      <p class="muted">Room {{ reservation.room.number }} · {{ reservation.check_in|date:"j M" }} to {{ reservation.check_out|date:"j M Y" }}</p>
+      <p class="muted">اتاق {{ reservation.room.number }} · {{ reservation.check_in|jdate:"j F" }} تا {{ reservation.check_out|jdate:"j F Y" }}</p>
     </div>
     <span class="badge badge-lg res-{{ reservation.status }}">{{ reservation.get_status_display }}</span>
   </div>
 
   <div class="detail-grid">
     <div class="card">
-      <h2>Stay</h2>
+      <h2>اقامت</h2>
       <dl class="meta">
-        <div><dt>Guest</dt><dd><a href="{% url 'guests:detail' reservation.guest.pk %}">{{ reservation.guest.full_name }}</a></dd></div>
-        <div><dt>Room</dt><dd><a href="{% url 'rooms:detail' reservation.room.pk %}">{{ reservation.room.number }}</a> · {{ reservation.room.room_type.name }}</dd></div>
-        <div><dt>Check-in</dt><dd>{{ reservation.check_in|date:"l, j M Y" }}</dd></div>
-        <div><dt>Check-out</dt><dd>{{ reservation.check_out|date:"l, j M Y" }}</dd></div>
-        <div><dt>Nights</dt><dd>{{ reservation.nights }}</dd></div>
-        <div><dt>Guests</dt><dd>{{ reservation.guests_count }}</dd></div>
-        <div><dt>Total price</dt><dd>{{ reservation.total_price }}</dd></div>
-        {% if reservation.notes %}<div><dt>Notes</dt><dd>{{ reservation.notes|linebreaksbr }}</dd></div>{% endif %}
-        <div><dt>Created</dt><dd>{{ reservation.created_at|date:"j M Y, H:i" }}{% if reservation.created_by %} by {{ reservation.created_by.get_username }}{% endif %}</dd></div>
+        <div><dt>مهمان</dt><dd><a href="{% url 'guests:detail' reservation.guest.pk %}">{{ reservation.guest.full_name }}</a></dd></div>
+        <div><dt>اتاق</dt><dd><a href="{% url 'rooms:detail' reservation.room.pk %}">{{ reservation.room.number }}</a> · {{ reservation.room.room_type.name }}</dd></div>
+        <div><dt>تاریخ ورود</dt><dd>{{ reservation.check_in|jdate:"l، j F Y" }}</dd></div>
+        <div><dt>تاریخ خروج</dt><dd>{{ reservation.check_out|jdate:"l، j F Y" }}</dd></div>
+        <div><dt>تعداد شب</dt><dd>{{ reservation.nights }}</dd></div>
+        <div><dt>تعداد مهمان</dt><dd>{{ reservation.guests_count }}</dd></div>
+        <div><dt>مبلغ کل</dt><dd>{{ reservation.total_price|toman }}</dd></div>
+        {% if reservation.notes %}<div><dt>یادداشت</dt><dd>{{ reservation.notes|linebreaksbr }}</dd></div>{% endif %}
+        <div><dt>ثبت</dt><dd>{{ reservation.created_at|jdate:"j F Y، H:i" }}{% if reservation.created_by %} توسط {{ reservation.created_by.get_username }}{% endif %}</dd></div>
       </dl>
     </div>
 
     <div class="stack">
       <div class="card">
-        <h2>Actions</h2>
+        <h2>عملیات</h2>
         <div class="action-list">
           {% if reservation.status == 'pending' %}
             <form method="post" action="{% url 'reservations:action' reservation.pk 'confirm' %}">{% csrf_token %}
-              <button class="btn btn-primary btn-block-sm" type="submit">Confirm reservation</button></form>
+              <button class="btn btn-primary btn-block-sm" type="submit">تأیید رزرو</button></form>
           {% endif %}
           {% if reservation.status == 'confirmed' %}
             <form method="post" action="{% url 'reservations:action' reservation.pk 'check-in' %}">{% csrf_token %}
-              <button class="btn btn-primary btn-block-sm" type="submit">Check in guest</button></form>
+              <button class="btn btn-primary btn-block-sm" type="submit">ثبت ورود مهمان</button></form>
           {% endif %}
           {% if reservation.status == 'checked_in' %}
             <form method="post" action="{% url 'reservations:action' reservation.pk 'check-out' %}">{% csrf_token %}
-              <button class="btn btn-primary btn-block-sm" type="submit">Check out guest</button></form>
+              <button class="btn btn-primary btn-block-sm" type="submit">ثبت خروج مهمان</button></form>
           {% endif %}
           {% if reservation.is_editable %}
-            <a class="btn btn-block-sm" href="{% url 'reservations:edit' reservation.pk %}"><i data-lucide="pencil"></i>Edit reservation</a>
-            <form method="post" action="{% url 'reservations:action' reservation.pk 'cancel' %}" data-confirm="Cancel this reservation? The room becomes available for these dates.">{% csrf_token %}
-              <button class="btn btn-danger-ghost btn-block-sm" type="submit">Cancel reservation</button></form>
+            <a class="btn btn-block-sm" href="{% url 'reservations:edit' reservation.pk %}"><i data-lucide="pencil"></i>ویرایش رزرو</a>
+            <form method="post" action="{% url 'reservations:action' reservation.pk 'cancel' %}" data-confirm="این رزرو لغو شود؟ اتاق برای این تاریخ‌ها دوباره آزاد می‌شود.">{% csrf_token %}
+              <button class="btn btn-danger-ghost btn-block-sm" type="submit">لغو رزرو</button></form>
           {% endif %}
           {% if is_admin and reservation.status == 'pending' or is_admin and reservation.status == 'cancelled' %}
-            <a class="btn btn-danger-ghost btn-block-sm" href="{% url 'reservations:delete' reservation.pk %}"><i data-lucide="trash-2"></i>Delete</a>
+            <a class="btn btn-danger-ghost btn-block-sm" href="{% url 'reservations:delete' reservation.pk %}"><i data-lucide="trash-2"></i>حذف</a>
           {% endif %}
           {% if reservation.status == 'checked_out' or reservation.status == 'cancelled' %}
-            <p class="muted">This reservation is closed.</p>
+            <p class="muted">این رزرو بسته شده است.</p>
           {% endif %}
         </div>
       </div>

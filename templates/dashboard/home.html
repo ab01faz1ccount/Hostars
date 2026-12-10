@@ -1,70 +1,70 @@
 {% extends "base.html" %}
-{% load static %}
-{% block title %}Dashboard · StayFlow{% endblock %}
+{% load static persian %}
+{% block title %}داشبورد · HosTars{% endblock %}
 {% block content %}
   <div class="page-head">
-    <div><h1>Dashboard</h1><p class="muted">{{ d.today|date:"l, j F Y" }}</p></div>
+    <div><h1>داشبورد</h1><p class="muted">{{ d.today|jdate:"l، j F Y" }}</p></div>
     <div class="head-actions">
-      <a class="btn" href="{% url 'guests:create' %}"><i data-lucide="user-plus"></i>New guest</a>
-      <a class="btn btn-primary" href="{% url 'reservations:create' %}"><i data-lucide="calendar-plus"></i>New reservation</a>
+      <a class="btn" href="{% url 'guests:create' %}"><i data-lucide="user-plus"></i>مهمان جدید</a>
+      <a class="btn btn-primary" href="{% url 'reservations:create' %}"><i data-lucide="calendar-plus"></i>رزرو جدید</a>
     </div>
   </div>
 
   <div class="kpi-grid">
-    <div class="card kpi"><span class="kpi-label">Occupancy</span><span class="kpi-value">{{ d.occupancy_percent }}%</span><span class="kpi-sub">of rooms that can be sold</span></div>
-    <div class="card kpi"><span class="kpi-label">Total rooms</span><span class="kpi-value">{{ d.total_rooms }}</span><span class="kpi-sub">{{ d.out_of_use }} out of use</span></div>
-    <div class="card kpi kpi-available"><span class="kpi-label">Available</span><span class="kpi-value">{{ d.available }}</span><span class="kpi-sub">ready to sell</span></div>
-    <div class="card kpi kpi-occupied"><span class="kpi-label">Occupied</span><span class="kpi-value">{{ d.occupied }}</span><span class="kpi-sub">guests in house</span></div>
-    <div class="card kpi kpi-cleaning"><span class="kpi-label">Need cleaning</span><span class="kpi-value">{{ d.cleaning }}</span><span class="kpi-sub"><a href="{% url 'housekeeping:board' %}">Open housekeeping</a></span></div>
-    <div class="card kpi"><span class="kpi-label">Active reservations</span><span class="kpi-value">{{ d.active_reservations }}</span><span class="kpi-sub">pending, confirmed or in house</span></div>
-    <div class="card kpi"><span class="kpi-label">Check-ins today</span><span class="kpi-value">{{ d.arrivals_today }}</span><span class="kpi-sub">{{ d.arrivals_done }} arrived</span></div>
-    <div class="card kpi"><span class="kpi-label">Check-outs today</span><span class="kpi-value">{{ d.departures_today }}</span><span class="kpi-sub">{{ d.departures_done }} departed</span></div>
+    <div class="card kpi"><span class="kpi-label">درصد اشغال</span><span class="kpi-value">{{ d.occupancy_percent }}٪</span><span class="kpi-sub">از اتاق‌های قابل فروش</span></div>
+    <div class="card kpi"><span class="kpi-label">کل اتاق‌ها</span><span class="kpi-value">{{ d.total_rooms }}</span><span class="kpi-sub">{{ d.out_of_use }} اتاق خارج از استفاده</span></div>
+    <div class="card kpi kpi-available"><span class="kpi-label">اتاق‌های خالی</span><span class="kpi-value">{{ d.available }}</span><span class="kpi-sub">آماده فروش</span></div>
+    <div class="card kpi kpi-occupied"><span class="kpi-label">اتاق‌های اشغال</span><span class="kpi-value">{{ d.occupied }}</span><span class="kpi-sub">مهمان مقیم</span></div>
+    <div class="card kpi kpi-cleaning"><span class="kpi-label">نیازمند نظافت</span><span class="kpi-value">{{ d.cleaning }}</span><span class="kpi-sub"><a href="{% url 'housekeeping:board' %}">رفتن به خانه‌داری</a></span></div>
+    <div class="card kpi"><span class="kpi-label">رزروهای فعال</span><span class="kpi-value">{{ d.active_reservations }}</span><span class="kpi-sub">در انتظار، تأییدشده یا مقیم</span></div>
+    <div class="card kpi"><span class="kpi-label">ورودهای امروز</span><span class="kpi-value">{{ d.arrivals_today }}</span><span class="kpi-sub">{{ d.arrivals_done }} نفر رسیده‌اند</span></div>
+    <div class="card kpi"><span class="kpi-label">خروج‌های امروز</span><span class="kpi-value">{{ d.departures_today }}</span><span class="kpi-sub">{{ d.departures_done }} نفر خارج شده‌اند</span></div>
   </div>
 
   <div class="grid-2">
     <section class="card">
-      <h2>Occupancy</h2>
-      <p class="muted small">Last 7 nights and a 6-night forecast from confirmed bookings.</p>
-      <div class="chart-wrap"><canvas id="chart-occupancy" aria-label="Occupancy by night" role="img"></canvas></div>
+      <h2>اشغال اتاق‌ها</h2>
+      <p class="muted small">هفت شب گذشته و پیش‌بینی شش شب آینده بر اساس رزروهای تأییدشده.</p>
+      <div class="chart-wrap"><canvas id="chart-occupancy" aria-label="درصد اشغال به تفکیک شب" role="img"></canvas></div>
     </section>
     <section class="card">
-      <h2>Arrivals and departures</h2>
-      <p class="muted small">Next 7 days.</p>
-      <div class="chart-wrap"><canvas id="chart-flow" aria-label="Arrivals and departures per day" role="img"></canvas></div>
+      <h2>ورود و خروج</h2>
+      <p class="muted small">هفت روز آینده.</p>
+      <div class="chart-wrap"><canvas id="chart-flow" aria-label="ورود و خروج مهمانان به تفکیک روز" role="img"></canvas></div>
     </section>
   </div>
 
   <div class="grid-2">
     <section class="card">
-      <h2>Room status</h2>
+      <h2>وضعیت اتاق‌ها</h2>
       <div class="legend">
-        <span class="chip chip-available"><i class="dot"></i>Available <span>{{ d.available }}</span></span>
-        <span class="chip chip-occupied"><i class="dot"></i>Occupied <span>{{ d.occupied }}</span></span>
-        <span class="chip chip-cleaning"><i class="dot"></i>Cleaning <span>{{ d.cleaning }}</span></span>
-        <span class="chip chip-maintenance"><i class="dot"></i>Out of use <span>{{ d.out_of_use }}</span></span>
+        <span class="chip chip-available"><i class="dot"></i>خالی <span>{{ d.available }}</span></span>
+        <span class="chip chip-occupied"><i class="dot"></i>اشغال <span>{{ d.occupied }}</span></span>
+        <span class="chip chip-cleaning"><i class="dot"></i>نظافت <span>{{ d.cleaning }}</span></span>
+        <span class="chip chip-maintenance"><i class="dot"></i>خارج از استفاده <span>{{ d.out_of_use }}</span></span>
       </div>
       <div class="tiles">
         {% for room in d.rooms %}
-          <a href="{% url 'rooms:detail' room.pk %}" class="tile status-{{ room.display_status }}" title="Room {{ room.number }}: {{ room.display_label }}">{{ room.number }}</a>
+          <a href="{% url 'rooms:detail' room.pk %}" class="tile status-{{ room.display_status }}" title="اتاق {{ room.number }}: {{ room.display_label }}">{{ room.number }}</a>
         {% empty %}
-          <p class="muted">No rooms yet.</p>
+          <p class="muted">هنوز اتاقی ثبت نشده است.</p>
         {% endfor %}
       </div>
     </section>
 
     {% if d.revenue %}
       <section class="card">
-        <h2>Revenue this month</h2>
+        <h2>درآمد این ماه</h2>
         <div class="revenue-head">
-          <span class="kpi-value">{{ d.revenue.this_month|floatformat:"0g" }}</span>
+          <span class="kpi-value">{{ d.revenue.this_month|toman }}</span>
           <span class="kpi-sub">
-            {% if d.revenue.change_percent is None %}no earlier month to compare
-            {% elif d.revenue.change_percent >= 0 %}<span class="delta-up ltr">+{{ d.revenue.change_percent }}%</span> vs last month
-            {% else %}<span class="delta-down ltr">{{ d.revenue.change_percent }}%</span> vs last month{% endif %}
+            {% if d.revenue.change_percent is None %}ماه قبلی برای مقایسه وجود ندارد
+            {% elif d.revenue.change_percent >= 0 %}<span class="delta-up ltr">+{{ d.revenue.change_percent }}%</span> نسبت به ماه قبل
+            {% else %}<span class="delta-down ltr">{{ d.revenue.change_percent }}%</span> نسبت به ماه قبل{% endif %}
           </span>
         </div>
-        <p class="muted small">Booked revenue by arrival month, excluding pending and cancelled reservations.</p>
-        <div class="chart-wrap"><canvas id="chart-revenue" aria-label="Monthly revenue" role="img"></canvas></div>
+        <p class="muted small">درآمد رزروشده بر اساس ماه شمسی ورود، بدون رزروهای در انتظار تأیید و لغوشده.</p>
+        <div class="chart-wrap"><canvas id="chart-revenue" aria-label="درآمد ماهانه" role="img"></canvas></div>
       </section>
     {% else %}
       {% include "dashboard/_next_events.html" %}
@@ -73,20 +73,20 @@
 
   <div class="grid-2">
     <section class="card table-card {% if not d.revenue %}span-2{% endif %}">
-      <h2 class="card-title">Recent reservations</h2>
+      <h2 class="card-title">آخرین رزروها</h2>
       <div class="table-scroll">
         <table class="table table-stack">
-          <thead><tr><th>Guest</th><th>Room</th><th>Stay</th><th>Status</th></tr></thead>
+          <thead><tr><th>مهمان</th><th>اتاق</th><th>اقامت</th><th>وضعیت</th></tr></thead>
           <tbody>
             {% for reservation in d.recent_reservations %}
               <tr>
                 <td><a href="{% url 'reservations:detail' reservation.pk %}"><strong>{{ reservation.guest.full_name }}</strong></a></td>
                 <td>{{ reservation.room.number }}</td>
-                <td>{{ reservation.check_in|date:"j M" }} to {{ reservation.check_out|date:"j M" }}</td>
+                <td>{{ reservation.check_in|jdate:"j F" }} تا {{ reservation.check_out|jdate:"j F" }}</td>
                 <td><span class="badge res-{{ reservation.status }}">{{ reservation.get_status_display }}</span></td>
               </tr>
             {% empty %}
-              <tr><td colspan="4" class="empty">No reservations yet.</td></tr>
+              <tr><td colspan="4" class="empty">هنوز رزروی ثبت نشده است.</td></tr>
             {% endfor %}
           </tbody>
         </table>
@@ -99,6 +99,6 @@
 {% endblock %}
 
 {% block extra_js %}
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="{% static 'vendor/chart.umd.js' %}"></script>
   <script src="{% static 'js/dashboard.js' %}"></script>
 {% endblock %}

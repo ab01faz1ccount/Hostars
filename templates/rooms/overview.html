@@ -1,17 +1,17 @@
 {% extends "base.html" %}
-{% load static %}
-{% block title %}Rooms · StayFlow{% endblock %}
+{% load static persian %}
+{% block title %}اتاق‌ها · HosTars{% endblock %}
 {% block content %}
   <div class="page-head">
-    <div><h1>Rooms</h1><p class="muted">{{ total_rooms }} room{{ total_rooms|pluralize }} in the hotel</p></div>
+    <div><h1>اتاق‌ها</h1><p class="muted">{{ total_rooms }} اتاق در هتل</p></div>
     {% if is_admin %}
-      <a class="btn btn-primary" href="{% url 'rooms:create' %}"><i data-lucide="plus"></i>New room</a>
+      <a class="btn btn-primary" href="{% url 'rooms:create' %}"><i data-lucide="plus"></i>اتاق جدید</a>
     {% endif %}
   </div>
 
   <div class="toolbar">
-    <div class="chips" role="group" aria-label="Filter by status">
-      <a href="{{ all_url }}" class="chip {% if not status_filter %}active{% endif %}">All <span>{{ total_rooms }}</span></a>
+    <div class="chips" role="group" aria-label="فیلتر بر اساس وضعیت">
+      <a href="{{ all_url }}" class="chip {% if not status_filter %}active{% endif %}">همه <span>{{ total_rooms }}</span></a>
       {% for chip in status_chips %}
         <a href="{{ chip.url }}" class="chip chip-{{ chip.key }} {% if chip.active %}active{% endif %}">
           <i class="dot"></i>{{ chip.label }} <span>{{ chip.count }}</span>
@@ -22,16 +22,16 @@
       <form method="get" class="floor-filter">
         {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
         {% if view_mode == 'table' %}<input type="hidden" name="view" value="table">{% endif %}
-        <select name="floor" aria-label="Filter by floor" data-autosubmit>
-          <option value="">All floors</option>
+        <select name="floor" aria-label="فیلتر بر اساس طبقه" data-autosubmit>
+          <option value="">همه طبقه‌ها</option>
           {% for floor in floor_choices %}
-            <option value="{{ floor }}" {% if floor == floor_filter %}selected{% endif %}>Floor {{ floor }}</option>
+            <option value="{{ floor }}" {% if floor == floor_filter %}selected{% endif %}>طبقه {{ floor }}</option>
           {% endfor %}
         </select>
       </form>
-      <div class="segmented" role="group" aria-label="Layout">
-        <a href="{{ floors_url }}" class="{% if view_mode == 'floors' %}active{% endif %}" title="Floor view"><i data-lucide="layout-grid"></i></a>
-        <a href="{{ table_url }}" class="{% if view_mode == 'table' %}active{% endif %}" title="Table view"><i data-lucide="list"></i></a>
+      <div class="segmented" role="group" aria-label="نحوه نمایش">
+        <a href="{{ floors_url }}" class="{% if view_mode == 'floors' %}active{% endif %}" title="نمای طبقات"><i data-lucide="layout-grid"></i></a>
+        <a href="{{ table_url }}" class="{% if view_mode == 'table' %}active{% endif %}" title="نمای جدول"><i data-lucide="list"></i></a>
       </div>
     </div>
   </div>
@@ -41,7 +41,7 @@
       <section class="floor">
         <div class="floor-label">
           <span class="floor-number">{{ group.floor }}</span>
-          <span class="muted">Floor</span>
+          <span class="muted">طبقه</span>
         </div>
         <div class="room-grid">
           {% for room in group.rooms %}
@@ -51,19 +51,19 @@
               data-status="{{ room.display_label }}"
               data-state="{{ room.display_status }}"
               data-capacity="{{ room.capacity }}"
-              data-price="{{ room.price_per_night }}"
+              data-price="{{ room.price_per_night|toman }}"
               data-url="{% url 'rooms:detail' room.pk %}"
               {% if is_admin %}data-edit-url="{% url 'rooms:edit' room.pk %}"{% endif %}
               {% if room.current_reservation %}
                 data-guest="{{ room.current_reservation.guest.full_name }}"
-                data-checkin="{{ room.current_reservation.check_in|date:'j M' }}"
-                data-checkout="{{ room.current_reservation.check_out|date:'j M' }}"
+                data-checkin="{{ room.current_reservation.check_in|jdate:'j F' }}"
+                data-checkout="{{ room.current_reservation.check_out|jdate:'j F' }}"
               {% endif %}>
               <span class="room-number">{{ room.number }}</span>
               <span class="room-type">{{ room.room_type.name }}</span>
               <span class="room-state"><i class="dot"></i>{{ room.display_label }}</span>
               {% if room.current_reservation %}
-                <span class="room-guest">{{ room.current_reservation.guest.full_name }} · until {{ room.current_reservation.check_out|date:"j M" }}</span>
+                <span class="room-guest">{{ room.current_reservation.guest.full_name }} · تا {{ room.current_reservation.check_out|jdate:"j F" }}</span>
               {% endif %}
             </button>
           {% endfor %}
@@ -72,8 +72,8 @@
     {% empty %}
       <div class="card empty-state">
         <i data-lucide="bed-double"></i>
-        <p>No rooms match these filters.</p>
-        {% if is_admin and not total_rooms %}<a class="btn btn-primary" href="{% url 'rooms:create' %}">Add the first room</a>{% endif %}
+        <p>اتاقی با این فیلترها پیدا نشد.</p>
+        {% if is_admin and not total_rooms %}<a class="btn btn-primary" href="{% url 'rooms:create' %}">افزودن اولین اتاق</a>{% endif %}
       </div>
     {% endfor %}
 
@@ -83,20 +83,20 @@
           <h2 id="drawer-title"></h2>
           <p class="muted" id="drawer-type"></p>
         </div>
-        <button type="button" class="icon-btn" id="drawer-close" aria-label="Close"><i data-lucide="x"></i></button>
+        <button type="button" class="icon-btn" id="drawer-close" aria-label="بستن"><i data-lucide="x"></i></button>
       </div>
       <div class="drawer-body">
         <span class="badge" id="drawer-status"></span>
         <dl class="meta">
-          <div><dt>Capacity</dt><dd id="drawer-capacity"></dd></div>
-          <div><dt>Price per night</dt><dd id="drawer-price"></dd></div>
-          <div id="drawer-guest-row" hidden><dt>Current guest</dt><dd id="drawer-guest"></dd></div>
-          <div id="drawer-stay-row" hidden><dt>Stay</dt><dd id="drawer-stay"></dd></div>
+          <div><dt>ظرفیت</dt><dd id="drawer-capacity"></dd></div>
+          <div><dt>قیمت هر شب</dt><dd id="drawer-price"></dd></div>
+          <div id="drawer-guest-row" hidden><dt>مهمان فعلی</dt><dd id="drawer-guest"></dd></div>
+          <div id="drawer-stay-row" hidden><dt>اقامت</dt><dd id="drawer-stay"></dd></div>
         </dl>
       </div>
       <div class="drawer-foot">
-        <a class="btn btn-primary" id="drawer-open" href="#">Open room</a>
-        <a class="btn" id="drawer-edit" href="#" hidden>Edit</a>
+        <a class="btn btn-primary" id="drawer-open" href="#">مشاهده اتاق</a>
+        <a class="btn" id="drawer-edit" href="#" hidden>ویرایش</a>
       </div>
     </aside>
     <div class="drawer-backdrop" id="drawer-backdrop"></div>
@@ -104,7 +104,7 @@
     <div class="card table-card">
       <div class="table-scroll">
         <table class="table table-stack">
-          <thead><tr><th>Room</th><th>Floor</th><th>Type</th><th>Status</th><th>Guest</th><th>Price</th><th></th></tr></thead>
+          <thead><tr><th>اتاق</th><th>طبقه</th><th>نوع</th><th>وضعیت</th><th>مهمان</th><th>قیمت هر شب</th><th></th></tr></thead>
           <tbody>
             {% for room in page_obj %}
               <tr>
@@ -113,11 +113,11 @@
                 <td>{{ room.room_type.name }}</td>
                 <td><span class="badge status-{{ room.display_status }}"><i class="dot"></i>{{ room.display_label }}</span></td>
                 <td>{% if room.current_reservation %}{{ room.current_reservation.guest.full_name }}{% else %}<span class="muted">-</span>{% endif %}</td>
-                <td>{{ room.price_per_night }}</td>
-                <td class="row-actions"><a class="btn btn-sm" href="{% url 'rooms:detail' room.pk %}">Open</a></td>
+                <td>{{ room.price_per_night|toman }}</td>
+                <td class="row-actions"><a class="btn btn-sm" href="{% url 'rooms:detail' room.pk %}">مشاهده</a></td>
               </tr>
             {% empty %}
-              <tr><td colspan="7" class="empty">No rooms match these filters.</td></tr>
+              <tr><td colspan="7" class="empty">اتاقی با این فیلترها پیدا نشد.</td></tr>
             {% endfor %}
           </tbody>
         </table>

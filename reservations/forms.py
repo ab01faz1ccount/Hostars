@@ -2,6 +2,8 @@ from django import forms
 from django.db.models import Q
 from django.utils import timezone
 
+from accounts.fields import JalaliDateField
+from accounts.persian import format_toman, jalali_format
 from accounts.roles import ADMIN, user_has_role
 from guests.models import Guest
 from rooms.models import Room
@@ -10,19 +12,14 @@ from .models import Reservation
 from .services import find_conflicts
 
 
-def _date_input():
-    return forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
-
-
 class ReservationForm(forms.ModelForm):
+    check_in = JalaliDateField(label="تاریخ ورود")
+    check_out = JalaliDateField(label="تاریخ خروج")
+
     class Meta:
         model = Reservation
         fields = ["guest", "room", "check_in", "check_out", "guests_count", "notes"]
-        widgets = {
-            "check_in": _date_input(),
-            "check_out": _date_input(),
-            "notes": forms.Textarea(attrs={"rows": 3}),
-        }
+        widgets = {"notes": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -36,7 +33,7 @@ class ReservationForm(forms.ModelForm):
         rooms = Room.objects.select_related("room_type").filter(bookable).order_by("floor", "number")
         self.fields["room"].queryset = rooms
         self.fields["room"].label_from_instance = lambda room: (
-            f"{room.number} · {room.room_type.name} · up to {room.capacity} · {room.price_per_night}/night"
+            f"{room.number} · {room.room_type.name} · حداکثر {room.capacity} نفر · {format_toman(room.price_per_night)} هر شب"
         )
         self.fields["guest"].queryset = Guest.objects.all()
 
@@ -50,23 +47,25 @@ class ReservationForm(forms.ModelForm):
 
         date_changed = self.instance.pk is None or self.instance.check_in != check_in
         if check_in < timezone.localdate() and date_changed and not user_has_role(self.user, ADMIN):
-            self.add_error("check_in", "Check-in cannot be in the past. Ask an admin to back-date a reservation.")
+            self.add_error("check_in", "تاریخ ورود نمی‌تواند در گذشته باشد. برای رزرو با تاریخ گذشته از مدیر کمک بگیرید.")
 
         if room:
             conflict = find_conflicts(room, check_in, check_out, exclude_pk=self.instance.pk).first()
             if conflict:
                 self.add_error(
                     "room",
-                    f"Room {room.number} is already booked from {conflict.check_in:%d %b} to {conflict.check_out:%d %b}.",
+                    f"اتاق {room.number} از {jalali_format(conflict.check_in, 'j F')} "
+                    f"تا {jalali_format(conflict.check_out, 'j F')} رزرو شده است.",
                 )
         return cleaned
 
 
 class ReservationFilterForm(forms.Form):
-    q = forms.CharField(required=False, label="Search")
+    q = forms.CharField(required=False, label="جستجو")
     status = forms.ChoiceField(
         required=False,
-        choices=[("", "All statuses")] + Reservation.Status.choices,
+        label="وضعیت",
+        choices=[("", "همه وضعیت‌ها")] + Reservation.Status.choices,
     )
-    date_from = forms.DateField(required=False, widget=_date_input(), label="Stay from")
-    date_to = forms.DateField(required=False, widget=_date_input(), label="Stay until")
+    date_from = JalaliDateField(required=False, label="اقامت از")
+    date_to = JalaliDateField(required=False, label="اقامت تا")

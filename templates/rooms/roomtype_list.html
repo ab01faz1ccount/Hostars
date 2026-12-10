@@ -1,28 +1,29 @@
 {% extends "base.html" %}
-{% block title %}Room types · StayFlow{% endblock %}
+{% load persian %}
+{% block title %}انواع اتاق · HosTars{% endblock %}
 {% block content %}
   <div class="page-head">
-    <div><h1>Room types</h1><p class="muted">Capacity, base price and photo shared by rooms of the same type.</p></div>
-    <a class="btn btn-primary" href="{% url 'rooms:type_create' %}"><i data-lucide="plus"></i>New room type</a>
+    <div><h1>انواع اتاق</h1><p class="muted">ظرفیت، قیمت پایه و تصویر مشترک اتاق‌های هم‌نوع.</p></div>
+    <a class="btn btn-primary" href="{% url 'rooms:type_create' %}"><i data-lucide="plus"></i>نوع اتاق جدید</a>
   </div>
   <div class="card table-card">
     <div class="table-scroll">
       <table class="table table-stack">
-        <thead><tr><th>Name</th><th>Capacity</th><th>Base price</th><th>Rooms</th><th></th></tr></thead>
+        <thead><tr><th>نام</th><th>ظرفیت</th><th>قیمت پایه هر شب</th><th>تعداد اتاق</th><th></th></tr></thead>
         <tbody>
           {% for room_type in room_types %}
             <tr>
               <td><strong>{{ room_type.name }}</strong></td>
               <td>{{ room_type.capacity }}</td>
-              <td>{{ room_type.base_price }}</td>
+              <td>{{ room_type.base_price|toman }}</td>
               <td>{{ room_type.room_count }}</td>
               <td class="row-actions">
-                <a class="btn btn-sm" href="{% url 'rooms:type_edit' room_type.pk %}">Edit</a>
-                <a class="btn btn-sm btn-danger-ghost" href="{% url 'rooms:type_delete' room_type.pk %}">Delete</a>
+                <a class="btn btn-sm" href="{% url 'rooms:type_edit' room_type.pk %}">ویرایش</a>
+                <a class="btn btn-sm btn-danger-ghost" href="{% url 'rooms:type_delete' room_type.pk %}">حذف</a>
               </td>
             </tr>
           {% empty %}
-            <tr><td colspan="5" class="empty">No room types yet. Create one before adding rooms.</td></tr>
+            <tr><td colspan="5" class="empty">هنوز نوع اتاقی ثبت نشده است. قبل از افزودن اتاق، یکی بسازید.</td></tr>
           {% endfor %}
         </tbody>
       </table>

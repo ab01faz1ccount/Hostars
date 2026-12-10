@@ -16,11 +16,11 @@ def set_room_status(room, new_status, user=None, note=""):
     The status update and the log entry succeed or fail together.
     """
     if new_status not in Room.Status.values:
-        raise ValidationError("Unknown room status.")
+        raise ValidationError("وضعیت اتاق نامعتبر است.")
     if new_status == room.status:
         return room
     if room.reservations.filter(status=Reservation.Status.CHECKED_IN).exists():
-        raise ValidationError("A guest is currently checked in. Check them out before changing the room status.")
+        raise ValidationError("در حال حاضر مهمانی در این اتاق مقیم است. ابتدا خروج او را ثبت کنید.")
 
     HousekeepingLog.objects.create(
         room=room,

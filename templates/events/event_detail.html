@@ -1,11 +1,12 @@
 {% extends "base.html" %}
-{% block title %}{{ event.title }} · StayFlow{% endblock %}
+{% load persian %}
+{% block title %}{{ event.title }} · HosTars{% endblock %}
 {% block content %}
   <div class="page-head">
     <div>
-      <a class="back-link" href="{% url 'events:list' %}"><i data-lucide="arrow-left"></i>All events</a>
+      <a class="back-link" href="{% url 'events:list' %}"><i data-lucide="arrow-right"></i>همه رویدادها</a>
       <h1>{{ event.title }}</h1>
-      <p class="muted">{{ event.venue.name }} · {{ event.start_datetime|date:"j M Y, H:i" }} to {{ event.end_datetime|date:"H:i" }}</p>
+      <p class="muted">{{ event.venue.name }} · {{ event.start_datetime|jdate:"j F Y، H:i" }} تا {{ event.end_datetime|jdate:"H:i" }}</p>
     </div>
     <span class="badge badge-lg ev-{{ event.status }}">{{ event.get_status_display }}</span>
   </div>
@@ -13,45 +14,45 @@
   <div class="detail-grid">
     <div class="stack">
       <div class="card">
-        <h2>Event</h2>
+        <h2>رویداد</h2>
         <dl class="meta">
-          <div><dt>Venue</dt><dd><a href="{% url 'events:venue_detail' event.venue.pk %}">{{ event.venue.name }}</a> <span class="muted">({{ event.venue.get_venue_type_display }})</span></dd></div>
-          <div><dt>Starts</dt><dd>{{ event.start_datetime|date:"l, j M Y, H:i" }}</dd></div>
-          <div><dt>Ends</dt><dd>{{ event.end_datetime|date:"l, j M Y, H:i" }}</dd></div>
-          <div><dt>Attendees</dt><dd>{{ event.expected_attendees }} of {{ event.venue.capacity }} seats</dd></div>
-          {% if event.notes %}<div><dt>Notes</dt><dd>{{ event.notes|linebreaksbr }}</dd></div>{% endif %}
+          <div><dt>سالن</dt><dd><a href="{% url 'events:venue_detail' event.venue.pk %}">{{ event.venue.name }}</a> <span class="muted">({{ event.venue.get_venue_type_display }})</span></dd></div>
+          <div><dt>شروع</dt><dd>{{ event.start_datetime|jdate:"l، j F Y، H:i" }}</dd></div>
+          <div><dt>پایان</dt><dd>{{ event.end_datetime|jdate:"l، j F Y، H:i" }}</dd></div>
+          <div><dt>شرکت‌کنندگان</dt><dd>{{ event.expected_attendees }} نفر از {{ event.venue.capacity }} نفر ظرفیت</dd></div>
+          {% if event.notes %}<div><dt>یادداشت</dt><dd>{{ event.notes|linebreaksbr }}</dd></div>{% endif %}
         </dl>
       </div>
       <div class="card">
-        <h2>Organizer</h2>
+        <h2>برگزارکننده</h2>
         <dl class="meta">
-          <div><dt>Name</dt><dd>{{ event.organizer_name }}</dd></div>
-          <div><dt>Email</dt><dd>{% if event.organizer_email %}<a class="ltr" href="mailto:{{ event.organizer_email }}">{{ event.organizer_email }}</a>{% else %}-{% endif %}</dd></div>
-          <div><dt>Phone</dt><dd><span class="ltr">{{ event.organizer_phone|default:"-" }}</span></dd></div>
+          <div><dt>نام</dt><dd>{{ event.organizer_name }}</dd></div>
+          <div><dt>ایمیل</dt><dd>{% if event.organizer_email %}<a class="ltr" href="mailto:{{ event.organizer_email }}">{{ event.organizer_email }}</a>{% else %}-{% endif %}</dd></div>
+          <div><dt>تلفن</dt><dd><span class="ltr">{{ event.organizer_phone|default:"-" }}</span></dd></div>
         </dl>
       </div>
     </div>
 
     <div class="card">
-      <h2>Actions</h2>
+      <h2>عملیات</h2>
       <div class="action-list">
         {% if event.status == 'planned' %}
           <form method="post" action="{% url 'events:action' event.pk 'confirm' %}">{% csrf_token %}
-            <button class="btn btn-primary btn-block-sm" type="submit">Confirm event</button></form>
+            <button class="btn btn-primary btn-block-sm" type="submit">تأیید رویداد</button></form>
         {% endif %}
         {% if event.status == 'confirmed' %}
           <form method="post" action="{% url 'events:action' event.pk 'complete' %}">{% csrf_token %}
-            <button class="btn btn-primary btn-block-sm" type="submit">Mark as completed</button></form>
+            <button class="btn btn-primary btn-block-sm" type="submit">ثبت به‌عنوان برگزارشده</button></form>
         {% endif %}
         {% if event.is_editable %}
-          <a class="btn btn-block-sm" href="{% url 'events:edit' event.pk %}"><i data-lucide="pencil"></i>Edit event</a>
-          <form method="post" action="{% url 'events:action' event.pk 'cancel' %}" data-confirm="Cancel this event? The venue becomes available for this time.">{% csrf_token %}
-            <button class="btn btn-danger-ghost btn-block-sm" type="submit">Cancel event</button></form>
+          <a class="btn btn-block-sm" href="{% url 'events:edit' event.pk %}"><i data-lucide="pencil"></i>ویرایش رویداد</a>
+          <form method="post" action="{% url 'events:action' event.pk 'cancel' %}" data-confirm="این رویداد لغو شود؟ سالن برای این زمان دوباره آزاد می‌شود.">{% csrf_token %}
+            <button class="btn btn-danger-ghost btn-block-sm" type="submit">لغو رویداد</button></form>
         {% endif %}
         {% if is_admin and event.status == 'planned' or is_admin and event.status == 'cancelled' %}
-          <a class="btn btn-danger-ghost btn-block-sm" href="{% url 'events:delete' event.pk %}"><i data-lucide="trash-2"></i>Delete</a>
+          <a class="btn btn-danger-ghost btn-block-sm" href="{% url 'events:delete' event.pk %}"><i data-lucide="trash-2"></i>حذف</a>
         {% endif %}
-        {% if event.status == 'completed' or event.status == 'cancelled' %}<p class="muted">This event is closed.</p>{% endif %}
+        {% if event.status == 'completed' or event.status == 'cancelled' %}<p class="muted">این رویداد بسته شده است.</p>{% endif %}
       </div>
     </div>
   </div>

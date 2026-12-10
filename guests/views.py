@@ -67,10 +67,10 @@ def guest_create(request):
     form = GuestForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         guest = form.save()
-        messages.success(request, f"Guest {guest.full_name} added.")
+        messages.success(request, f"مهمان «{guest.full_name}» ثبت شد.")
         return _redirect_after_create(request, guest)
     return render(request, "form_page.html", {
-        "form": form, "title": "New guest", "submit_label": "Add guest", "cancel_href": reverse("guests:list"),
+        "form": form, "title": "مهمان جدید", "submit_label": "ثبت مهمان", "cancel_href": reverse("guests:list"),
     })
 
 
@@ -80,10 +80,10 @@ def guest_edit(request, pk):
     form = GuestForm(request.POST or None, instance=guest)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Guest details updated.")
+        messages.success(request, "اطلاعات مهمان به‌روز شد.")
         return redirect("guests:detail", pk=guest.pk)
     return render(request, "form_page.html", {
-        "form": form, "title": f"Edit {guest.full_name}", "submit_label": "Save changes",
+        "form": form, "title": f"ویرایش «{guest.full_name}»", "submit_label": "ذخیره تغییرات",
         "cancel_href": reverse("guests:detail", args=[guest.pk]),
     })
 
@@ -95,12 +95,12 @@ def guest_delete(request, pk):
         try:
             guest.delete()
         except ProtectedError:
-            messages.error(request, f"{guest.full_name} has reservations and cannot be deleted.")
+            messages.error(request, f"«{guest.full_name}» رزرو دارد و قابل حذف نیست.")
             return redirect("guests:detail", pk=guest.pk)
-        messages.success(request, f"Guest {guest.full_name} deleted.")
+        messages.success(request, f"مهمان «{guest.full_name}» حذف شد.")
         return redirect("guests:list")
     return render(request, "confirm_delete.html", {
-        "title": f"Delete {guest.full_name}?",
-        "message": "Guests with reservations cannot be deleted, so their history stays intact.",
+        "title": f"حذف «{guest.full_name}»؟",
+        "message": "مهمانی که رزرو دارد حذف نمی‌شود تا تاریخچه‌اش حفظ شود.",
         "cancel_href": reverse("guests:detail", args=[guest.pk]),
     })

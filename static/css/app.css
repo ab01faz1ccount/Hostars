@@ -1,4 +1,8 @@
-/* StayFlow design tokens and components. */
+/* HosTars design tokens and components. The interface is Persian (right to left). */
+@font-face { font-family: "Vazirmatn FD"; font-weight: 400; font-display: swap; src: url("../vendor/fonts/Vazirmatn-FD-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Vazirmatn FD"; font-weight: 500; font-display: swap; src: url("../vendor/fonts/Vazirmatn-FD-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Vazirmatn FD"; font-weight: 600; font-display: swap; src: url("../vendor/fonts/Vazirmatn-FD-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Vazirmatn FD"; font-weight: 700; font-display: swap; src: url("../vendor/fonts/Vazirmatn-FD-Bold.woff2") format("woff2"); }
 :root {
   --bg: #f2f3f5;
   --surface: #ffffff;
@@ -22,12 +26,12 @@
 
   --radius: 12px;
   --shadow: 0 1px 2px rgba(20, 32, 43, 0.06);
-  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Vazirmatn FD", Tahoma, system-ui, sans-serif; /* the FD build shows 0-9 as Persian digits */
+  --font-display: "Vazirmatn FD", Tahoma, system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 0.95rem/1.5 var(--font-body); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 0.95rem/1.75 var(--font-body); }
 h1, h2 { margin: 0; }
 h1 { font: 600 1.7rem/1.2 var(--font-display); }
 h2 { font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem; }
@@ -328,28 +332,21 @@ i[data-lucide], svg.lucide { width: 18px; height: 18px; flex: none; }
 }
 .nav-footer { position: absolute; bottom: 1rem; left: 0.9rem; right: 0.9rem; }
 
-/* Language switcher */
-.lang-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 0; margin-inline-end: 0.5rem; }
-.lang-switch button { border: 0; background: transparent; color: var(--muted); font: 700 0.75rem var(--font-body); padding: 0.35rem 0.6rem; cursor: pointer; }
-.lang-switch button:hover { background: var(--bg); }
-.lang-switch button.active { background: var(--ink); color: #fff; }
-.auth-form-wrap { position: relative; }
-.lang-switch-floating { position: absolute; top: 1rem; inset-inline-end: 1rem; }
-.ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
-
-/* Right-to-left layout (Persian). Most spacing above uses logical properties and mirrors by itself;
-   the rules below cover what cannot: fonts, shadows, slide-in panels and directional icons. */
-[dir="rtl"] {
-  --font-body: "Vazirmatn", "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Vazirmatn", Georgia, serif;
-}
-[dir="rtl"] h1 { font-weight: 700; }
+/* Right-to-left layout. Most spacing above uses logical properties; the rules below cover
+   shadows, slide-in panels and form details that cannot be written logically. */
 [dir="rtl"] .nav-link.active { box-shadow: inset -3px 0 0 var(--brass); }
 [dir="rtl"] .drawer { transform: translateX(-100%); box-shadow: 8px 0 30px rgba(20, 32, 43, 0.15); }
 [dir="rtl"] .drawer.open { transform: none; }
-[dir="rtl"] .back-link svg { transform: scaleX(-1); }
 [dir="rtl"] input[type="email"] { direction: ltr; text-align: right; }
 @media (max-width: 1024px) {
   [dir="rtl"] .sidebar { transform: translateX(100%); }
   [dir="rtl"] .sidebar.open { transform: none; }
 }
+
+/* Jalali date inputs: digits and slashes read left to right, the field itself is right aligned */
+.jalali-input { direction: ltr; text-align: right; }
+.datetime-pair { display: flex; gap: 0.5rem; }
+.datetime-pair .jalali-input { flex: 1.5; min-width: 0; }
+.datetime-pair input[type="time"] { flex: 1; min-width: 0; }
+.filter-bar .jalali-input { width: 100%; min-width: 130px; }
+.jdp-container { font-family: var(--font-body); }

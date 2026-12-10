@@ -1,10 +1,9 @@
 {% extends "base.html" %}
-{% load i18n %}
-{% block title %}{% trans "Page not found" %} · StayFlow{% endblock %}
+{% block title %}صفحه پیدا نشد · HosTars{% endblock %}
 {% block content %}
   <div class="error-page">
-    <h1>404</h1>
-    <p class="muted">{% trans "We could not find that page. It may have been moved or deleted." %}</p>
-    <a class="btn btn-primary" href="{% url 'dashboard:home' %}">{% trans "Back to dashboard" %}</a>
+    <h1>۴۰۴</h1>
+    <p class="muted">این صفحه پیدا نشد. ممکن است جابه‌جا یا حذف شده باشد.</p>
+    <a class="btn btn-primary" href="{% url 'dashboard:home' %}">بازگشت به داشبورد</a>
   </div>
 {% endblock %}

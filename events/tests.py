@@ -24,7 +24,8 @@ class EventTestCase(TestCase):
         self.room = Venue.objects.create(name="Room A", venue_type=Venue.VenueType.MEETING, capacity=10)
 
     def at(self, days=0, hour=10):
-        base = timezone.now().replace(minute=0, second=0, microsecond=0)
+        # Local (Tehran) clock time, because that is how forms interpret the times people type.
+        base = timezone.localtime(timezone.now()).replace(minute=0, second=0, microsecond=0)
         return base.replace(hour=hour) + timedelta(days=days)
 
     def make(self, start_days=2, start_hour=10, hours=3, venue=None, status=Status.PLANNED, title="Meetup", **extra):

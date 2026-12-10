@@ -15,15 +15,15 @@ document.addEventListener("DOMContentLoaded", () => {
   const open = (card) => {
     const d = card.dataset;
     lastCard = card;
-    $("drawer-title").textContent = `Room ${d.number}`;
+    $("drawer-title").textContent = `اتاق ${d.number}`;
     $("drawer-type").textContent = d.type;
     const status = $("drawer-status");
     status.textContent = d.status;
     status.className = `badge status-${d.state}`;
-    $("drawer-capacity").textContent = `${d.capacity} guest${d.capacity === "1" ? "" : "s"}`;
+    $("drawer-capacity").textContent = `${d.capacity} نفر`;
     $("drawer-price").textContent = d.price;
     setRow("drawer-guest-row", "drawer-guest", d.guest);
-    setRow("drawer-stay-row", "drawer-stay", d.guest ? `${d.checkin} to ${d.checkout}` : "");
+    setRow("drawer-stay-row", "drawer-stay", d.guest ? `${d.checkin} تا ${d.checkout}` : "");
     $("drawer-open").href = d.url;
     const edit = $("drawer-edit");
     edit.hidden = !d.editUrl;

@@ -1,37 +1,38 @@
 {% extends "base.html" %}
-{% block title %}Guests · StayFlow{% endblock %}
+{% load persian %}
+{% block title %}مهمانان · HosTars{% endblock %}
 {% block content %}
   <div class="page-head">
-    <div><h1>Guests</h1><p class="muted">{{ page_obj.paginator.count }} guest{{ page_obj.paginator.count|pluralize }}</p></div>
-    <a class="btn btn-primary" href="{% url 'guests:create' %}"><i data-lucide="user-plus"></i>New guest</a>
+    <div><h1>مهمانان</h1><p class="muted">{{ page_obj.paginator.count }} مهمان</p></div>
+    <a class="btn btn-primary" href="{% url 'guests:create' %}"><i data-lucide="user-plus"></i>مهمان جدید</a>
   </div>
 
   <form method="get" class="card filter-bar">
     <div class="field grow">
-      <label for="q">Search</label>
-      <input type="search" name="q" id="q" value="{{ query }}" placeholder="Name, phone, email or ID number">
+      <label for="q">جستجو</label>
+      <input type="search" name="q" id="q" value="{{ query }}" placeholder="نام، تلفن، ایمیل یا کد ملی">
     </div>
     <div class="filter-actions">
-      <button type="submit" class="btn btn-primary">Search</button>
-      <a class="btn" href="{% url 'guests:list' %}">Clear</a>
+      <button type="submit" class="btn btn-primary">جستجو</button>
+      <a class="btn" href="{% url 'guests:list' %}">پاک‌کردن</a>
     </div>
   </form>
 
   <div class="card table-card">
     <div class="table-scroll">
       <table class="table table-stack">
-        <thead><tr><th>Name</th><th>Contact</th><th>Stays</th><th>Last stay</th><th></th></tr></thead>
+        <thead><tr><th>نام</th><th>تماس</th><th>تعداد اقامت</th><th>آخرین اقامت</th><th></th></tr></thead>
         <tbody>
           {% for guest in page_obj %}
             <tr>
               <td><a href="{% url 'guests:detail' guest.pk %}"><strong>{{ guest.full_name }}</strong></a></td>
               <td><span class="ltr">{{ guest.phone|default:"" }}</span>{% if guest.phone and guest.email %}<br>{% endif %}<span class="muted ltr">{{ guest.email }}</span></td>
               <td>{{ guest.stay_count }}</td>
-              <td>{% if guest.last_stay %}{{ guest.last_stay|date:"j M Y" }}{% else %}<span class="muted">-</span>{% endif %}</td>
-              <td class="row-actions"><a class="btn btn-sm" href="{% url 'guests:detail' guest.pk %}">Open</a></td>
+              <td>{% if guest.last_stay %}{{ guest.last_stay|jdate:"j F Y" }}{% else %}<span class="muted">-</span>{% endif %}</td>
+              <td class="row-actions"><a class="btn btn-sm" href="{% url 'guests:detail' guest.pk %}">مشاهده</a></td>
             </tr>
           {% empty %}
-            <tr><td colspan="5" class="empty">{% if query %}No guests match "{{ query }}".{% else %}No guests yet. Add the first one to start taking reservations.{% endif %}</td></tr>
+            <tr><td colspan="5" class="empty">{% if query %}مهمانی با «{{ query }}» پیدا نشد.{% else %}هنوز مهمانی ثبت نشده است. برای شروع رزرو، اولین مهمان را ثبت کنید.{% endif %}</td></tr>
           {% endfor %}
         </tbody>
       </table>

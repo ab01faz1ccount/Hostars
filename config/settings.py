@@ -1,5 +1,5 @@
 """
-Django settings for StayFlow.
+Django settings for HosTars.
 
 Sensitive values are read from environment variables so that nothing
 secret is ever committed. See .env.example for the available options.
@@ -47,7 +47,6 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
-    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -65,7 +64,6 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
-                "django.template.context_processors.i18n",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "accounts.context_processors.roles",
@@ -90,18 +88,12 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-LANGUAGE_CODE = "en-us"
-TIME_ZONE = "UTC"
+# The whole interface is Persian (right-to-left) and dates are shown in the Jalali calendar.
+# Django's own messages (form errors, admin) use its Persian translation.
+LANGUAGE_CODE = "fa"
+TIME_ZONE = "Asia/Tehran"
 USE_I18N = True
 USE_TZ = True
-
-# English is the default. Persian switches the whole layout to right-to-left.
-# Only the app shell (navigation, login, error pages) is translated so far.
-LANGUAGES = [
-    ("en", "English"),
-    ("fa", "فارسی"),
-]
-LOCALE_PATHS = [BASE_DIR / "locale"]
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]

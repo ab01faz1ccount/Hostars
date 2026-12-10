@@ -1,28 +1,42 @@
-// Live price estimate. The server recalculates the total on save; this is only a preview.
+// Live price and availability. Every number comes from the server (reservations:quote), so the
+// preview follows exactly the same rules as saving the reservation.
 document.addEventListener("DOMContentLoaded", () => {
-  const dataNode = document.getElementById("room-data");
   const summary = document.getElementById("price-summary");
-  if (!dataNode || !summary) return;
+  if (!summary) return;
 
-  const rooms = JSON.parse(dataNode.textContent);
   const field = (name) => document.getElementById(`id_${name}`);
   const room = field("room"), checkIn = field("check_in"), checkOut = field("check_out"), guests = field("guests_count");
+  const idleMessage = summary.innerHTML;
+  let lastQuery = "";
+  let requestId = 0;
 
-  const render = () => {
-    const info = rooms[room.value];
-    const nights = (new Date(checkOut.value) - new Date(checkIn.value)) / 86400000;
-    if (!info || !checkIn.value || !checkOut.value || !(nights > 0)) {
-      summary.innerHTML = '<span class="muted">Choose a room and dates to see the price.</span>';
-      return;
+  const showWarnings = (warnings) => warnings.map((text) => `<span class="warn">${text}</span>`).join("");
+
+  const refresh = async () => {
+    const params = new URLSearchParams({
+      room: room.value, check_in: checkIn.value, check_out: checkOut.value,
+      guests: guests.value, exclude: summary.dataset.exclude || "",
+    });
+    const query = params.toString();
+    if (query === lastQuery) return;
+    lastQuery = query;
+    const current = ++requestId;
+    try {
+      const response = await fetch(`${summary.dataset.quoteUrl}?${query}`, { headers: { Accept: "application/json" } });
+      const data = await response.json();
+      if (current !== requestId) return; // a newer request is already running
+      if (!data.ready) { summary.innerHTML = idleMessage; return; }
+      if (data.error) { summary.innerHTML = showWarnings([data.error]); return; }
+      summary.innerHTML =
+        `<strong>${data.total}</strong> <span class="muted">برای ${data.nights.toLocaleString("fa-IR")} شب، هر شب ${data.price_per_night}</span>` +
+        showWarnings(data.warnings);
+    } catch (error) {
+      summary.innerHTML = idleMessage;
     }
-    const total = (parseFloat(info.price) * nights).toFixed(2);
-    let html = `<strong>${total}</strong> <span class="muted">for ${nights} night${nights === 1 ? "" : "s"} at ${info.price}/night</span>`;
-    if (parseInt(guests.value, 10) > info.capacity) {
-      html += `<span class="warn">This room holds at most ${info.capacity} guest${info.capacity === 1 ? "" : "s"}.</span>`;
-    }
-    summary.innerHTML = html;
   };
 
-  [room, checkIn, checkOut, guests].forEach((el) => el.addEventListener("input", render));
-  render();
+  // The Jalali picker fills the inputs from script, so also look for changes on a short timer.
+  [room, checkIn, checkOut, guests].forEach((el) => ["input", "change"].forEach((name) => el.addEventListener(name, refresh)));
+  setInterval(refresh, 500);
+  refresh();
 });

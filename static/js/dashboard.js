@@ -9,13 +9,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!window.Chart) {
     document.querySelectorAll(".chart-wrap").forEach((box) => {
-      box.innerHTML = '<div class="chart-fallback">Charts could not be loaded. Check your internet connection.</div>';
+      box.innerHTML = '<div class="chart-fallback">نمودارها بارگذاری نشدند. صفحه را دوباره باز کنید.</div>';
     });
     return;
   }
 
-  // In right-to-left mode time runs right to left and the value axis moves to the right edge.
-  const rtl = document.documentElement.dir === "rtl";
+  // The page is right to left: time runs from right to left and the value axis sits on the right edge.
+  const rtl = true;
+  Chart.defaults.locale = "fa-IR";
 
   Chart.defaults.font.family = css("--font-body");
   Chart.defaults.color = muted;
@@ -47,8 +48,8 @@ document.addEventListener("DOMContentLoaded", () => {
     },
     options: {
       ...baseOptions,
-      scales: { ...baseOptions.scales, y: { ...baseOptions.scales.y, max: 100, ticks: { callback: (v) => v + "%" } } },
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => `${ctx.parsed.y}% occupied` } } },
+      scales: { ...baseOptions.scales, y: { ...baseOptions.scales.y, max: 100, ticks: { callback: (v) => v.toLocaleString("fa-IR") + "٪" } } },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => `${ctx.parsed.y.toLocaleString("fa-IR")}٪ اشغال` } } },
     },
   });
 
@@ -57,8 +58,8 @@ document.addEventListener("DOMContentLoaded", () => {
     data: {
       labels: data.flow.labels,
       datasets: [
-        { label: "Arrivals", data: data.flow.arrivals, backgroundColor: accent, borderRadius: 4 },
-        { label: "Departures", data: data.flow.departures, backgroundColor: brass, borderRadius: 4 },
+        { label: "ورود", data: data.flow.arrivals, backgroundColor: accent, borderRadius: 4 },
+        { label: "خروج", data: data.flow.departures, backgroundColor: brass, borderRadius: 4 },
       ],
     },
     options: {

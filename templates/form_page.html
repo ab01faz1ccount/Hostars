@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ title }} · StayFlow{% endblock %}
+{% block title %}{{ title }} · HosTars{% endblock %}
 {% block content %}
   <div class="page-head"><h1>{{ title }}</h1></div>
   <div class="card form-card">
@@ -18,8 +18,8 @@
       {% endfor %}
       {% block form_after_fields %}{% endblock %}
       <div class="form-actions">
-        <button type="submit" class="btn btn-primary">{{ submit_label|default:"Save" }}</button>
-        <a class="btn" href="{{ cancel_href }}">Cancel</a>
+        <button type="submit" class="btn btn-primary">{{ submit_label|default:"ذخیره" }}</button>
+        <a class="btn" href="{{ cancel_href }}">انصراف</a>
       </div>
     </form>
   </div>
