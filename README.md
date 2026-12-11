@@ -1,6 +1,6 @@
 # HosTars
 
-A Persian (right-to-left) hotel operations dashboard built with Django. Reception and housekeeping staff manage rooms, reservations, guests, cleaning and event venues from one server-rendered web app. Dates are shown and entered in the Jalali (Solar Hijri) calendar, prices are in Toman, and everything the interface shows comes from the database.
+A Persian (right-to-left) hotel operations dashboard built with Django. Reception and housekeeping staff manage rooms, reservations, guests, cleaning and event venues from one server-rendered web app. Dates are shown and entered in the Jalali calendar, prices are in Toman, and everything the interface shows comes from the database.
 
 > **Educational portfolio project.** HosTars demonstrates Django architecture, business-rule validation and a polished UI. It is **not** a production-ready hotel ERP (see [Limitations](#limitations)).
 
@@ -55,7 +55,7 @@ git clone <your-repository-url>
 cd HosTars
 
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+Windows: .venv\Scripts\activate       #source .venv/bin/activate          
 pip install -r requirements.txt
 ```
 
@@ -81,8 +81,6 @@ python manage.py seed_demo_data      # Persian room types, 22 rooms, guests, res
 | `admin_demo` | Admin | `hostars-demo-123` |
 | `reception_demo` | Reception | `hostars-demo-123` |
 | `housekeeping_demo` | Housekeeping | `hostars-demo-123` |
-
-These accounts are for local demos only. Never create them on a real deployment.
 
 ### Run
 
@@ -153,15 +151,6 @@ dashboard/       statistics (services.py), charts, demo data command
 templates/ static/ (css, js, vendor) docs/ scripts/
 ```
 
-Decisions worth knowing:
-
-- **Function-based views only.** Views handle HTTP; forms validate input; `services.py` holds business rules where they deserve separation (reservations, events, housekeeping, dashboard statistics).
-- **Room occupancy is derived, not stored.** `Room.status` is the operational status (ready, cleaning, maintenance, out of service). Occupied means a checked-in reservation exists, so there is one source of truth.
-- **Conflict checks run twice**: in the form for friendly messages and again inside a transaction in the service before saving.
-- **Every status change goes through one function** (`housekeeping.services.set_room_status`) so it is always logged.
-- **Fresh data everywhere.** Pages read live data on every request and are sent with no-cache headers, so a browser never shows a stale copy after an action (for example with the Back button).
-- **Constant query counts.** Views use `select_related`, `prefetch_related` and `annotate`; tests assert that query counts do not grow with data size.
-
 ### Dashboard definitions
 
 - **Occupancy %** = occupied rooms divided by rooms that can be sold (maintenance and out-of-service rooms are excluded).
@@ -205,7 +194,3 @@ No photographs are bundled with the repository. Upload your own room photos unde
 - Not configured for production deployment (no static file serving setup, HTTPS redirect or monitoring).
 - The interface is Persian only.
 - Prices are whole Toman; there is no multi-currency support.
-
-## License
-
-Add the license of your choice before publishing.
